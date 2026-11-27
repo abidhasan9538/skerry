@@ -1,6 +1,9 @@
-			                  **SKERRY** - 2D **PLATFORMER**
+skerry - 2d platformer
 
-Skerry is a 2d platformer game being built in java, by- 
+skerry is a 2d platformer built in java.
 
-			### Abid Hasan Utsha 
-			### Fahad Mahbub
+by -
+
+Abid Hasan Utsha
+
+Fahad Mahbub
