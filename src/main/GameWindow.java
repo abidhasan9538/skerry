@@ -11,6 +11,7 @@ public class GameWindow {
 		
 		jframe.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		jframe.add(gamePanel);
+		jframe.setLocationRelativeTo(null);
 		jframe.setVisible(true);
 	}
 }
