@@ -21,11 +21,11 @@ You play an oathbreaker knight crossing five cursed forest levels full of root h
 
 ## Enemies
 
-| In game | Class | Behaviour |
-| :--- | :--- | :--- |
-| Root Horror | `Crabby` | Patrols, turns to face you, swipes at close range |
-| Wicker Wretch | `Pinkstar` | Rests, then rolls at you |
-| Mire Lurker | `Shark` | Lunges forward to attack |
+| In game | Behaviour |
+| :--- | :--- |
+| Root Horror | Patrols, turns to face you, swipes at close range |
+| Wicker Wretch | Rests, then rolls at you |
+| Mire Lurker | Lunges forward to attack |
 
 ## Controls
 
@@ -113,6 +113,5 @@ This rewrites the music and sound effects in `resources/audio/` as 16-bit 44.1 k
 ## Credits
 
 - **Made by:** Abid Hasan Utsha & Fahad Mahbub
-- **Engine:** based on the Java platformer tutorial series by KaarinGaming
 - **Art:** original sprite layouts by [Pixel Frog](https://pixelfrog-assets.itch.io/), repainted in the Skerry style with `tools/SkerryArt.java`
 - **Music and sound effects:** generated in code with `tools/SkerryAudio.java`
