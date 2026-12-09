@@ -230,12 +230,16 @@ public class Player extends Entity {
 		g.drawImage(statusBarImg, statusBarX, statusBarY, statusBarWidth, statusBarHeight, null);
 
 		// Health bar
-		g.setColor(Color.red);
+		g.setColor(new Color(132, 20, 20));
 		g.fillRect(healthBarXStart + statusBarX, healthBarYStart + statusBarY, healthWidth, healthBarHeight);
+		g.setColor(new Color(198, 50, 40));
+		g.fillRect(healthBarXStart + statusBarX, healthBarYStart + statusBarY, healthWidth, Math.max(1, healthBarHeight / 3));
 
 		// Power Bar
-		g.setColor(Color.yellow);
+		g.setColor(new Color(92, 138, 160));
 		g.fillRect(powerBarXStart + statusBarX, powerBarYStart + statusBarY, powerWidth, powerBarHeight);
+		g.setColor(new Color(176, 214, 226));
+		g.fillRect(powerBarXStart + statusBarX, powerBarYStart + statusBarY, powerWidth, Math.max(1, powerBarHeight / 2));
 	}
 
 	private void updateAnimationTick() {

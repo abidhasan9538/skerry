@@ -25,14 +25,33 @@ public class Game implements Runnable {
 	private AudioPlayer audioPlayer;
 
 	public final static int TILES_DEFAULT_SIZE = 32;
-	public final static float SCALE = 2f;
 	public final static int TILES_IN_WIDTH = 26;
 	public final static int TILES_IN_HEIGHT = 14;
+	public final static float SCALE = computeScale();
 	public final static int TILES_SIZE = (int) (TILES_DEFAULT_SIZE * SCALE);
 	public final static int GAME_WIDTH = TILES_SIZE * TILES_IN_WIDTH;
 	public final static int GAME_HEIGHT = TILES_SIZE * TILES_IN_HEIGHT;
 
 	private final boolean SHOW_FPS_UPS = true;
+
+	// Picks the largest scale (max 2, in 0.25 steps to keep pixel art crisp)
+	// at which the whole game window fits on the current screen.
+	private static float computeScale() {
+		final float maxScale = 2f;
+		final float step = 0.25f;
+		final int windowDecoration = 40; // room for the window title bar
+		try {
+			java.awt.Rectangle screen = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment()
+					.getMaximumWindowBounds();
+			float fitW = screen.width / (float) (TILES_DEFAULT_SIZE * TILES_IN_WIDTH);
+			float fitH = (screen.height - windowDecoration) / (float) (TILES_DEFAULT_SIZE * TILES_IN_HEIGHT);
+			float fit = Math.min(maxScale, Math.min(fitW, fitH));
+			float scale = (float) Math.floor(fit / step) * step;
+			return Math.max(step * 2, scale);
+		} catch (java.awt.HeadlessException e) {
+			return maxScale;
+		}
+	}
 
 	public Game() {
 		System.out.println("size: " + GAME_WIDTH + " : " + GAME_HEIGHT);
