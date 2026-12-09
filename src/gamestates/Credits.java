@@ -45,10 +45,8 @@ public class Credits extends State implements Statemethods {
 			"#ART",
 			"Pixel Frog", "",
 			"#SOUND",
-			"Songs by SVL",
-			"svl.itch.io",
-			"Effects: public domain",
-			"freesound.org", "",
+			"Music and effects",
+			"generated in code", "",
 			"#THANKS FOR PLAYING!"
 	};
 
