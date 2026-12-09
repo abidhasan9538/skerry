@@ -1,0 +1,220 @@
+---
+title: "Skerry — Gameplay: Entities, Levels & Objects"
+---
+classDiagram
+direction TB
+class Playing {
+    -Player player
+    -LevelManager levelManager
+    -EnemyManager enemyManager
+    -ObjectManager objectManager
+    -int xLvlOffset
+    -boolean paused
+    -boolean gameOver
+    -boolean lvlCompleted
+    -boolean gameCompleted
+    +update()
+    +draw(Graphics g)
+    +loadNextLevel()
+    +resetAll()
+    +addDialogue(int x, int y, int type)
+    +checkEnemyHit(Rectangle2D.Float attackBox)
+    +checkObjectHit(Rectangle2D.Float attackBox)
+    +checkPotionTouched(Rectangle2D.Float hitbox)
+    +checkSpikesTouched(Player p)
+    +setGameOver(boolean gameOver)
+    +setLevelCompleted(boolean levelCompleted)
+    +getPlayer() Player
+    +getLevelManager() LevelManager
+}
+class Entity {
+    <<abstract>>
+    #float x, y
+    #int width, height
+    #Rectangle2D.Float hitbox
+    #Rectangle2D.Float attackBox
+    #int state
+    #float airSpeed
+    #boolean inAir
+    #int maxHealth
+    #int currentHealth
+    #float walkSpeed
+    #pushBack(int dir, int[][] lvlData, float speedMulti)
+    #initHitbox(int width, int height)
+    #newState(int state)
+    +getHitbox() Rectangle2D.Float
+    +getState() int
+}
+class Player {
+    -BufferedImage[][] animations
+    -boolean left, right, jump
+    -boolean attacking
+    -int powerValue
+    -boolean powerAttackActive
+    -Playing playing
+    +update()
+    +render(Graphics g, int lvlOffset)
+    +changeHealth(int value)
+    +changePower(int value)
+    +powerAttack()
+    +kill()
+    +setSpawn(Point spawn)
+    +loadLvlData(int[][] lvlData)
+    +resetAll()
+}
+class Enemy {
+    <<abstract>>
+    #int enemyType
+    #int walkDir
+    #float attackDistance
+    #boolean active
+    #move(int[][] lvlData)
+    #canSeePlayer(int[][] lvlData, Player p) boolean
+    #isPlayerCloseForAttack(Player p) boolean
+    #checkPlayerHit(Rectangle2D.Float box, Player p)
+    +hurt(int amount)
+    +resetEnemy()
+    +isActive() boolean
+}
+class Crabby {
+    +update(int[][] lvlData, Playing playing)
+}
+class Pinkstar {
+    -boolean preRoll
+    -int rollDuration
+    +update(int[][] lvlData, Playing playing)
+    -rollOver(Playing playing)
+}
+class Shark {
+    +update(int[][] lvlData, Playing playing)
+    #attackMove(int[][] lvlData, Playing playing)
+}
+class EnemyManager {
+    -Playing playing
+    -Level currentLevel
+    -BufferedImage[][] crabbyArr, pinkstarArr, sharkArr
+    +loadEnemies(Level level)
+    +update(int[][] lvlData)
+    +draw(Graphics g, int xLvlOffset)
+    +checkEnemyHit(Rectangle2D.Float attackBox)
+    +resetAllEnemies()
+}
+class LevelManager {
+    -Game game
+    -ArrayList~Level~ levels
+    -BufferedImage[] levelSprite
+    -int lvlIndex
+    +loadNextLevel()
+    +update()
+    +draw(Graphics g, int lvlOffset)
+    +getCurrentLevel() Level
+    +getAmountOfLevels() int
+}
+class Level {
+    -BufferedImage img
+    -int[][] lvlData
+    -Point playerSpawn
+    -int maxLvlOffsetX
+    -loadLevel()
+    +getLevelData() int[][]
+    +getPlayerSpawn() Point
+    +getCrabs() ArrayList~Crabby~
+    +getPotions() ArrayList~Potion~
+    +getCannons() ArrayList~Cannon~
+}
+class GameObject {
+    #int x, y, objType
+    #Rectangle2D.Float hitbox
+    #boolean doAnimation, active
+    #updateAnimationTick()
+    #initHitbox(int width, int height)
+    +reset()
+    +getHitbox() Rectangle2D.Float
+    +isActive() boolean
+}
+class Potion {
+    -float hoverOffset
+    +update()
+}
+class GameContainer {
+    +update()
+}
+class Spike
+class Cannon {
+    -int tileY
+    +update()
+}
+class Projectile {
+    -Rectangle2D.Float hitbox
+    -int dir
+    -boolean active
+    +updatePos()
+    +getHitbox() Rectangle2D.Float
+}
+class BackgroundTree {
+    -int x, y, type
+    +update()
+}
+class Grass {
+    -int x, y, type
+}
+class ObjectManager {
+    -Playing playing
+    -Level currentLevel
+    -ArrayList~Projectile~ projectiles
+    +loadObjects(Level newLevel)
+    +update(int[][] lvlData, Player player)
+    +draw(Graphics g, int xLvlOffset)
+    +checkObjectHit(Rectangle2D.Float attackbox)
+    +checkObjectTouched(Rectangle2D.Float hitbox)
+    +checkSpikesTouched(Player p)
+    +applyEffectToPlayer(Potion p)
+    +resetAllObjects()
+}
+class Rain {
+    -Point2D.Float[] drops
+    -float rainSpeed
+    +update(int xLvlOffset)
+    +draw(Graphics g, int xLvlOffset)
+}
+class DialogueEffect {
+    -int x, y, type
+    -boolean active
+    +update()
+    +reset(int x, int y)
+    +isActive() boolean
+}
+
+Playing *-- Player
+Playing *-- LevelManager
+Playing *-- EnemyManager
+Playing *-- ObjectManager
+Playing *-- Rain
+Playing *-- "*" DialogueEffect
+Entity <|-- Player
+Entity <|-- Enemy
+Enemy <|-- Crabby
+Enemy <|-- Pinkstar
+Enemy <|-- Shark
+Player --> Playing
+EnemyManager --> Playing
+EnemyManager --> Level : current
+EnemyManager ..> Enemy : updates / draws
+LevelManager *-- "*" Level
+Level *-- "*" Crabby
+Level *-- "*" Pinkstar
+Level *-- "*" Shark
+Level *-- "*" Potion
+Level *-- "*" Spike
+Level *-- "*" GameContainer
+Level *-- "*" Cannon
+Level *-- "*" BackgroundTree
+Level *-- "*" Grass
+GameObject <|-- Potion
+GameObject <|-- GameContainer
+GameObject <|-- Spike
+GameObject <|-- Cannon
+ObjectManager --> Playing
+ObjectManager --> Level : current
+ObjectManager *-- "*" Projectile
+Cannon ..> Projectile : fires

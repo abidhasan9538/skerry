@@ -1,0 +1,29 @@
+classDiagram
+direction LR
+class Playing {
+  +getPlayer() Player
+  +getEnemyManager() EnemyManager
+  +getObjectManager() ObjectManager
+  +getLevelManager() LevelManager
+  +getGame() Game
+  +addDialogue(x, y, type)
+  +checkEnemyHit(box)
+  +setLevelCompleted(boolean)
+}
+class Player { -Playing playing }
+class EnemyManager { -Playing playing }
+class ObjectManager { -Playing playing }
+class PauseOverlay { -Playing playing }
+class GameOverOverlay { -Playing playing }
+class Game
+Playing *-- Player
+Playing *-- EnemyManager
+Playing *-- ObjectManager
+Playing *-- PauseOverlay
+Playing *-- GameOverOverlay
+Player --> Playing
+EnemyManager --> Playing
+ObjectManager --> Playing
+PauseOverlay --> Playing
+GameOverOverlay --> Playing
+Playing --> Game : via State.game

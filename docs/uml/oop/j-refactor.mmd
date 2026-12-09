@@ -1,0 +1,21 @@
+classDiagram
+direction TB
+class Enemy {
+  <<abstract>>
+  +update(int[][] lvlData, Playing playing)*
+  +draw(Graphics g, int offset)*
+  +hurt(int amount)
+}
+class Crabby { +update(...) +draw(...) }
+class Pinkstar { +update(...) +draw(...) }
+class Shark { +update(...) +draw(...) }
+class EnemyManager {
+  -List~Enemy~ enemies
+  +update(int[][] lvlData)
+  +draw(Graphics g, int offset)
+  +checkEnemyHit(Rectangle2D.Float box)
+}
+Enemy <|-- Crabby
+Enemy <|-- Pinkstar
+Enemy <|-- Shark
+EnemyManager o-- "*" Enemy

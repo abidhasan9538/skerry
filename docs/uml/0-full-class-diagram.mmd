@@ -1,0 +1,545 @@
+---
+title: Skerry — UML Class Diagram
+---
+classDiagram
+direction LR
+
+%% ───────────── main ─────────────
+namespace main {
+    class MainClass {
+        +main(String[] args)$
+    }
+    class Game {
+        <<Runnable>>
+        -GamePanel gamePanel
+        -Thread gameThread
+        -int FPS_SET = 120
+        -int UPS_SET = 200
+        +float SCALE$
+        +int TILES_SIZE$
+        +int GAME_WIDTH$
+        +int GAME_HEIGHT$
+        -computeScale()$ float
+        +update()
+        +render(Graphics g)
+        +run()
+        +windowFocusLost()
+        +getPlaying() Playing
+        +getMenu() Menu
+        +getAudioPlayer() AudioPlayer
+        +getAudioOptions() AudioOptions
+    }
+    class GamePanel {
+        <<JPanel>>
+        -Game game
+        -MouseInputs mouseInputs
+        +updateGame()
+        +paintComponent(Graphics g)
+        +getGame() Game
+    }
+    class GameWindow {
+        -JFrame jframe
+        +GameWindow(GamePanel gamePanel)
+    }
+}
+
+%% ───────────── inputs ─────────────
+namespace inputs {
+    class KeyboardInputs {
+        <<KeyListener>>
+        -GamePanel gamePanel
+        +keyPressed(KeyEvent e)
+        +keyReleased(KeyEvent e)
+    }
+    class MouseInputs {
+        <<MouseListener, MouseMotionListener>>
+        -GamePanel gamePanel
+        +mouseClicked(MouseEvent e)
+        +mousePressed(MouseEvent e)
+        +mouseReleased(MouseEvent e)
+        +mouseMoved(MouseEvent e)
+        +mouseDragged(MouseEvent e)
+    }
+}
+
+%% ───────────── gamestates ─────────────
+namespace gamestates {
+    class Gamestate {
+        <<enumeration>>
+        PLAYING
+        MENU
+        OPTIONS
+        QUIT
+        CREDITS
+        +Gamestate state$
+    }
+    class Statemethods {
+        <<interface>>
+        +update()
+        +draw(Graphics g)
+        +mouseClicked(MouseEvent e)
+        +mousePressed(MouseEvent e)
+        +mouseReleased(MouseEvent e)
+        +mouseMoved(MouseEvent e)
+        +keyPressed(KeyEvent e)
+        +keyReleased(KeyEvent e)
+    }
+    class State {
+        #Game game
+        +isIn(MouseEvent e, MenuButton mb) boolean
+        +getGame() Game
+        +setGamestate(Gamestate state)
+    }
+    class Menu {
+        -MenuButton[] buttons
+        -BufferedImage backgroundImg
+        +update()
+        +draw(Graphics g)
+    }
+    class Playing {
+        -Player player
+        -LevelManager levelManager
+        -EnemyManager enemyManager
+        -ObjectManager objectManager
+        -int xLvlOffset
+        -boolean paused
+        -boolean gameOver
+        -boolean lvlCompleted
+        -boolean gameCompleted
+        +update()
+        +draw(Graphics g)
+        +loadNextLevel()
+        +resetAll()
+        +addDialogue(int x, int y, int type)
+        +checkEnemyHit(Rectangle2D.Float attackBox)
+        +checkObjectHit(Rectangle2D.Float attackBox)
+        +checkPotionTouched(Rectangle2D.Float hitbox)
+        +checkSpikesTouched(Player p)
+        +setGameOver(boolean gameOver)
+        +setLevelCompleted(boolean levelCompleted)
+        +getPlayer() Player
+        +getLevelManager() LevelManager
+    }
+    class GameOptions {
+        -AudioOptions audioOptions
+        -UrmButton menuB
+        +update()
+        +draw(Graphics g)
+        +mouseDragged(MouseEvent e)
+    }
+    class Credits {
+        -BufferedImage creditsImg
+        -float bgYFloat
+        -ArrayList~ShowEntity~ entitiesList
+        -createCreditsImg() BufferedImage
+        +update()
+        +draw(Graphics g)
+    }
+    class ShowEntity {
+        <<inner class of Credits>>
+        -BufferedImage[] idleAnimation
+        -int x, y
+        +update()
+        +draw(Graphics g)
+    }
+}
+
+%% ───────────── entities ─────────────
+namespace entities {
+    class Entity {
+        <<abstract>>
+        #float x, y
+        #int width, height
+        #Rectangle2D.Float hitbox
+        #Rectangle2D.Float attackBox
+        #int state
+        #float airSpeed
+        #boolean inAir
+        #int maxHealth
+        #int currentHealth
+        #float walkSpeed
+        #pushBack(int dir, int[][] lvlData, float speedMulti)
+        #initHitbox(int width, int height)
+        #newState(int state)
+        +getHitbox() Rectangle2D.Float
+        +getState() int
+    }
+    class Player {
+        -BufferedImage[][] animations
+        -boolean left, right, jump
+        -boolean attacking
+        -int powerValue
+        -boolean powerAttackActive
+        -Playing playing
+        +update()
+        +render(Graphics g, int lvlOffset)
+        +changeHealth(int value)
+        +changePower(int value)
+        +powerAttack()
+        +kill()
+        +setSpawn(Point spawn)
+        +loadLvlData(int[][] lvlData)
+        +resetAll()
+    }
+    class Enemy {
+        <<abstract>>
+        #int enemyType
+        #int walkDir
+        #float attackDistance
+        #boolean active
+        #move(int[][] lvlData)
+        #canSeePlayer(int[][] lvlData, Player p) boolean
+        #isPlayerCloseForAttack(Player p) boolean
+        #checkPlayerHit(Rectangle2D.Float box, Player p)
+        +hurt(int amount)
+        +resetEnemy()
+        +isActive() boolean
+    }
+    class Crabby {
+        +update(int[][] lvlData, Playing playing)
+    }
+    class Pinkstar {
+        -boolean preRoll
+        -int rollDuration
+        +update(int[][] lvlData, Playing playing)
+        -rollOver(Playing playing)
+    }
+    class Shark {
+        +update(int[][] lvlData, Playing playing)
+        #attackMove(int[][] lvlData, Playing playing)
+    }
+    class EnemyManager {
+        -Playing playing
+        -Level currentLevel
+        -BufferedImage[][] crabbyArr, pinkstarArr, sharkArr
+        +loadEnemies(Level level)
+        +update(int[][] lvlData)
+        +draw(Graphics g, int xLvlOffset)
+        +checkEnemyHit(Rectangle2D.Float attackBox)
+        +resetAllEnemies()
+    }
+}
+
+%% ───────────── levels ─────────────
+namespace levels {
+    class LevelManager {
+        -Game game
+        -ArrayList~Level~ levels
+        -BufferedImage[] levelSprite
+        -int lvlIndex
+        +loadNextLevel()
+        +update()
+        +draw(Graphics g, int lvlOffset)
+        +getCurrentLevel() Level
+        +getAmountOfLevels() int
+    }
+    class Level {
+        -BufferedImage img
+        -int[][] lvlData
+        -Point playerSpawn
+        -int maxLvlOffsetX
+        -loadLevel()
+        +getLevelData() int[][]
+        +getPlayerSpawn() Point
+        +getCrabs() ArrayList~Crabby~
+        +getPotions() ArrayList~Potion~
+        +getCannons() ArrayList~Cannon~
+    }
+}
+
+%% ───────────── objects ─────────────
+namespace objects {
+    class GameObject {
+        #int x, y, objType
+        #Rectangle2D.Float hitbox
+        #boolean doAnimation, active
+        #updateAnimationTick()
+        #initHitbox(int width, int height)
+        +reset()
+        +getHitbox() Rectangle2D.Float
+        +isActive() boolean
+    }
+    class Potion {
+        -float hoverOffset
+        +update()
+    }
+    class GameContainer {
+        +update()
+    }
+    class Spike
+    class Cannon {
+        -int tileY
+        +update()
+    }
+    class Projectile {
+        -Rectangle2D.Float hitbox
+        -int dir
+        -boolean active
+        +updatePos()
+        +getHitbox() Rectangle2D.Float
+    }
+    class BackgroundTree {
+        -int x, y, type
+        +update()
+    }
+    class Grass {
+        -int x, y, type
+    }
+    class ObjectManager {
+        -Playing playing
+        -Level currentLevel
+        -ArrayList~Projectile~ projectiles
+        +loadObjects(Level newLevel)
+        +update(int[][] lvlData, Player player)
+        +draw(Graphics g, int xLvlOffset)
+        +checkObjectHit(Rectangle2D.Float attackbox)
+        +checkObjectTouched(Rectangle2D.Float hitbox)
+        +checkSpikesTouched(Player p)
+        +applyEffectToPlayer(Potion p)
+        +resetAllObjects()
+    }
+}
+
+%% ───────────── effects ─────────────
+namespace effects {
+    class Rain {
+        -Point2D.Float[] drops
+        -float rainSpeed
+        +update(int xLvlOffset)
+        +draw(Graphics g, int xLvlOffset)
+    }
+    class DialogueEffect {
+        -int x, y, type
+        -boolean active
+        +update()
+        +reset(int x, int y)
+        +isActive() boolean
+    }
+}
+
+%% ───────────── ui ─────────────
+namespace ui {
+    class MenuButton {
+        -int xPos, yPos, rowIndex
+        -Gamestate state
+        -Rectangle bounds
+        +update()
+        +draw(Graphics g)
+        +applyGamestate()
+        +resetBools()
+    }
+    class PauseButton {
+        #int x, y, width, height
+        #Rectangle bounds
+        +getBounds() Rectangle
+    }
+    class UrmButton {
+        -int rowIndex
+        -boolean mouseOver, mousePressed
+        +update()
+        +draw(Graphics g)
+    }
+    class SoundButton {
+        -boolean muted
+        +update()
+        +draw(Graphics g)
+        +setMuted(boolean muted)
+    }
+    class VolumeButton {
+        -int buttonX, minX, maxX
+        -float floatValue
+        +changeX(int x)
+        +getFloatValue() float
+    }
+    class AudioOptions {
+        -Game game
+        -VolumeButton volumeButton
+        -SoundButton musicButton, sfxButton
+        +update()
+        +draw(Graphics g)
+        +mouseDragged(MouseEvent e)
+    }
+    class PauseOverlay {
+        -Playing playing
+        -AudioOptions audioOptions
+        -UrmButton menuB, replayB, unpauseB
+        +update()
+        +draw(Graphics g)
+    }
+    class GameOverOverlay {
+        -Playing playing
+        -UrmButton menu, play
+        +update()
+        +draw(Graphics g)
+    }
+    class LevelCompletedOverlay {
+        -Playing playing
+        -UrmButton menu, next
+        +update()
+        +draw(Graphics g)
+    }
+    class GameCompletedOverlay {
+        -Playing playing
+        -MenuButton quit, credit
+        +update()
+        +draw(Graphics g)
+    }
+}
+
+%% ───────────── audio ─────────────
+namespace audio {
+    class AudioPlayer {
+        -Clip[] songs, effects
+        -int currentSongId
+        -float volume
+        -boolean songMute, effectMute
+        +playSong(int song)
+        +setLevelSong(int lvlIndex)
+        +playEffect(int effect)
+        +playAttackSound()
+        +lvlCompleted()
+        +stopSong()
+        +setVolume(float volume)
+        +toggleSongMute()
+        +toggleEffectMute()
+    }
+}
+
+%% ───────────── utils ─────────────
+namespace utils {
+    class Constants {
+        <<utility>>
+        Dialogue
+        Projectiles
+        ObjectConstants
+        EnemyConstants
+        Environment
+        UI
+        Directions
+        PlayerConstants
+    }
+    class HelpMethods {
+        <<utility>>
+        +CanMoveHere(x, y, w, h, lvlData)$ boolean
+        +IsEntityOnFloor(hitbox, lvlData)$ boolean
+        +IsEntityInWater(hitbox, lvlData)$ boolean
+        +IsSightClear(lvlData, box1, box2, yTile)$ boolean
+        +CanCannonSeePlayer(lvlData, box1, box2, yTile)$ boolean
+        +IsProjectileHittingLevel(p, lvlData)$ boolean
+    }
+    class LoadSave {
+        <<utility>>
+        +String PLAYER_ATLAS$
+        +String LEVEL_ATLAS$
+        +GetSpriteAtlas(String fileName)$ BufferedImage
+        +GetAllLevels()$ BufferedImage[]
+    }
+}
+
+%% ═════════════ relationships ═════════════
+
+%% bootstrapping
+MainClass ..> Game : creates
+Game ..> GameWindow : creates
+Game *-- GamePanel
+GameWindow o-- GamePanel
+GamePanel --> Game
+GamePanel *-- KeyboardInputs
+GamePanel *-- MouseInputs
+KeyboardInputs --> GamePanel
+MouseInputs --> GamePanel
+
+%% game owns states and audio
+Game *-- Menu
+Game *-- Playing
+Game *-- Credits
+Game *-- GameOptions
+Game *-- AudioOptions
+Game *-- AudioPlayer
+
+%% state pattern
+State <|-- Menu
+State <|-- Playing
+State <|-- Credits
+State <|-- GameOptions
+Statemethods <|.. Menu
+Statemethods <|.. Playing
+Statemethods <|.. Credits
+Statemethods <|.. GameOptions
+State --> Game
+State ..> Gamestate : switches
+Credits *-- "*" ShowEntity
+
+%% playing composition
+Playing *-- Player
+Playing *-- LevelManager
+Playing *-- EnemyManager
+Playing *-- ObjectManager
+Playing *-- PauseOverlay
+Playing *-- GameOverOverlay
+Playing *-- LevelCompletedOverlay
+Playing *-- GameCompletedOverlay
+Playing *-- Rain
+Playing *-- "*" DialogueEffect
+
+%% entity hierarchy
+Entity <|-- Player
+Entity <|-- Enemy
+Enemy <|-- Crabby
+Enemy <|-- Pinkstar
+Enemy <|-- Shark
+Player --> Playing
+EnemyManager --> Playing
+EnemyManager --> Level : current
+EnemyManager ..> Enemy : updates / draws
+
+%% levels
+LevelManager --> Game
+LevelManager *-- "*" Level
+Level *-- "*" Crabby
+Level *-- "*" Pinkstar
+Level *-- "*" Shark
+Level *-- "*" Potion
+Level *-- "*" Spike
+Level *-- "*" GameContainer
+Level *-- "*" Cannon
+Level *-- "*" BackgroundTree
+Level *-- "*" Grass
+
+%% objects
+GameObject <|-- Potion
+GameObject <|-- GameContainer
+GameObject <|-- Spike
+GameObject <|-- Cannon
+ObjectManager --> Playing
+ObjectManager --> Level : current
+ObjectManager *-- "*" Projectile
+Cannon ..> Projectile : fires
+
+%% ui
+PauseButton <|-- UrmButton
+PauseButton <|-- SoundButton
+PauseButton <|-- VolumeButton
+AudioOptions --> Game
+AudioOptions *-- VolumeButton
+AudioOptions *-- "2" SoundButton
+AudioOptions ..> AudioPlayer : controls
+Menu *-- "4" MenuButton
+MenuButton --> Gamestate
+GameOptions --> AudioOptions
+GameOptions *-- UrmButton
+PauseOverlay --> Playing
+PauseOverlay --> AudioOptions
+PauseOverlay *-- "3" UrmButton
+GameOverOverlay --> Playing
+GameOverOverlay *-- "2" UrmButton
+LevelCompletedOverlay --> Playing
+LevelCompletedOverlay *-- "2" UrmButton
+GameCompletedOverlay --> Playing
+GameCompletedOverlay *-- "2" MenuButton
+
+%% utilities (used almost everywhere — only the main users are drawn)
+Entity ..> HelpMethods
+ObjectManager ..> HelpMethods
+LevelManager ..> LoadSave
+Level ..> Constants

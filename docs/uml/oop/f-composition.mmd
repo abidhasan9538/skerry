@@ -1,0 +1,49 @@
+classDiagram
+direction LR
+class Game
+class GamePanel
+class KeyboardInputs
+class MouseInputs
+class AudioPlayer
+class AudioOptions
+class Menu
+class Playing
+class GameOptions
+class Credits
+class Player
+class LevelManager
+class EnemyManager
+class ObjectManager
+class PauseOverlay
+class GameOverOverlay
+class LevelCompletedOverlay
+class GameCompletedOverlay
+class Rain
+class DialogueEffect
+class Level
+class MenuButton
+class UrmButton
+class Projectile
+Game *-- GamePanel
+GamePanel *-- KeyboardInputs
+GamePanel *-- MouseInputs
+Game *-- AudioPlayer
+Game *-- AudioOptions
+Game *-- Menu
+Game *-- Playing
+Game *-- GameOptions
+Game *-- Credits
+Menu *-- "4" MenuButton
+Playing *-- Player
+Playing *-- LevelManager
+Playing *-- EnemyManager
+Playing *-- ObjectManager
+Playing *-- PauseOverlay
+Playing *-- GameOverOverlay
+Playing *-- LevelCompletedOverlay
+Playing *-- GameCompletedOverlay
+Playing *-- Rain
+Playing *-- "*" DialogueEffect
+LevelManager *-- "*" Level
+ObjectManager *-- "*" Projectile
+PauseOverlay *-- "3" UrmButton

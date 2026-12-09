@@ -1,0 +1,120 @@
+---
+title: Skerry — UI & Audio
+---
+classDiagram
+direction TB
+class MenuButton {
+    -int xPos, yPos, rowIndex
+    -Gamestate state
+    -Rectangle bounds
+    +update()
+    +draw(Graphics g)
+    +applyGamestate()
+    +resetBools()
+}
+class PauseButton {
+    #int x, y, width, height
+    #Rectangle bounds
+    +getBounds() Rectangle
+}
+class UrmButton {
+    -int rowIndex
+    -boolean mouseOver, mousePressed
+    +update()
+    +draw(Graphics g)
+}
+class SoundButton {
+    -boolean muted
+    +update()
+    +draw(Graphics g)
+    +setMuted(boolean muted)
+}
+class VolumeButton {
+    -int buttonX, minX, maxX
+    -float floatValue
+    +changeX(int x)
+    +getFloatValue() float
+}
+class AudioOptions {
+    -Game game
+    -VolumeButton volumeButton
+    -SoundButton musicButton, sfxButton
+    +update()
+    +draw(Graphics g)
+    +mouseDragged(MouseEvent e)
+}
+class PauseOverlay {
+    -Playing playing
+    -AudioOptions audioOptions
+    -UrmButton menuB, replayB, unpauseB
+    +update()
+    +draw(Graphics g)
+}
+class GameOverOverlay {
+    -Playing playing
+    -UrmButton menu, play
+    +update()
+    +draw(Graphics g)
+}
+class LevelCompletedOverlay {
+    -Playing playing
+    -UrmButton menu, next
+    +update()
+    +draw(Graphics g)
+}
+class GameCompletedOverlay {
+    -Playing playing
+    -MenuButton quit, credit
+    +update()
+    +draw(Graphics g)
+}
+class AudioPlayer {
+    -Clip[] songs, effects
+    -int currentSongId
+    -float volume
+    -boolean songMute, effectMute
+    +playSong(int song)
+    +setLevelSong(int lvlIndex)
+    +playEffect(int effect)
+    +playAttackSound()
+    +lvlCompleted()
+    +stopSong()
+    +setVolume(float volume)
+    +toggleSongMute()
+    +toggleEffectMute()
+}
+class Game
+class Playing
+class Menu
+class GameOptions
+class Gamestate
+
+Game *-- Menu
+Game *-- Playing
+Game *-- GameOptions
+Game *-- AudioOptions
+Game *-- AudioPlayer
+Playing *-- PauseOverlay
+Playing *-- GameOverOverlay
+Playing *-- LevelCompletedOverlay
+Playing *-- GameCompletedOverlay
+PauseButton <|-- UrmButton
+PauseButton <|-- SoundButton
+PauseButton <|-- VolumeButton
+AudioOptions --> Game
+AudioOptions *-- VolumeButton
+AudioOptions *-- "2" SoundButton
+AudioOptions ..> AudioPlayer : controls
+Menu *-- "4" MenuButton
+MenuButton --> Gamestate
+GameOptions --> AudioOptions
+GameOptions *-- UrmButton
+PauseOverlay --> Playing
+PauseOverlay --> AudioOptions
+PauseOverlay *-- "3" UrmButton
+GameOverOverlay --> Playing
+GameOverOverlay *-- "2" UrmButton
+LevelCompletedOverlay --> Playing
+LevelCompletedOverlay *-- "2" UrmButton
+GameCompletedOverlay --> Playing
+GameCompletedOverlay *-- "2" MenuButton

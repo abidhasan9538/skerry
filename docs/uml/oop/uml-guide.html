@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skerry in UML: an Object-Oriented Tour</title>
+<style>
+@page { size: A4; margin: 18mm 17mm 20mm 17mm; }
+@page :first { margin: 0; }
+@page wide { size: A4 landscape; margin: 12mm; }
+.wide { page: wide; break-before: page; }
+.wide figure img { max-height: 158mm; max-width: 100%; }
+:root { --ink:#1d1b19; --muted:#5d5852; --red:#8a1f1c; --red2:#b8342c; --bone:#f4efe6; --line:#d9d1c4; --blue:#2c5d7c; --green:#3d6b3f; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: "Charter", "Georgia", serif; color: var(--ink); font-size: 10.3pt; line-height: 1.48; margin: 0; }
+h1, h2, h3, h4, .sans { font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif; }
+h1 { font-size: 22pt; color: var(--red); margin: 0 0 4mm; letter-spacing: -0.3px; break-after: avoid; }
+h1 .num { display:block; font-size: 10pt; letter-spacing: 2px; color: var(--muted); font-weight: 600; text-transform: uppercase; margin-bottom: 1mm; }
+h2 { font-size: 13.5pt; margin: 6mm 0 2mm; color: var(--ink); break-after: avoid; border-bottom: 1px solid var(--line); padding-bottom: 1mm; }
+h3 { font-size: 11pt; margin: 4mm 0 1.5mm; color: var(--red); break-after: avoid; }
+p { margin: 0 0 2.6mm; }
+.chapter { break-before: page; }
+.lead { font-size: 11.6pt; color: #3a3632; }
+code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 8.9pt; background: #f1ece3; padding: 0 3px; border-radius: 3px; }
+pre { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 7.9pt; line-height: 1.4; background: #23201d; color: #efe8dc; padding: 3.5mm 4mm; border-radius: 4px; margin: 2mm 0 3.5mm; white-space: pre-wrap; break-inside: avoid; }
+pre .c { color: #9c9486; } pre .k { color: #e8a87c; } pre .s { color: #a9c98f; }
+ul, ol { margin: 0 0 3mm; padding-left: 6mm; } li { margin-bottom: 1mm; }
+table { border-collapse: collapse; width: 100%; margin: 2mm 0 4mm; font-size: 9.1pt; break-inside: avoid; }
+th { font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif; text-align: left; background: #ebe4d8; font-size: 8.8pt; text-transform: uppercase; letter-spacing: .4px; }
+th, td { border: 1px solid var(--line); padding: 1.4mm 2.2mm; vertical-align: top; }
+figure { margin: 3mm 0 4mm; break-inside: avoid; text-align: center; }
+figure img { max-width: 100%; border: 1px solid #cfc6b8; border-radius: 3px; image-rendering: pixelated; }
+figure img.plain { border: none; image-rendering: auto; }
+figcaption { font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif; font-size: 8.6pt; color: var(--muted); margin-top: 1.4mm; text-align: left; }
+figcaption b { color: var(--ink); }
+.box { border-left: 3.5px solid var(--red); background: #f8f3ea; padding: 2.6mm 4mm; margin: 3mm 0 4mm; break-inside: avoid; border-radius: 0 4px 4px 0; }
+.box.say { border-color: var(--green); background: #eef4ec; }
+.box.tip { border-color: var(--blue); background: #ecf2f6; }
+.box .t { font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif; font-weight: 700; font-size: 8.6pt; letter-spacing: 1px; text-transform: uppercase; display: block; margin-bottom: 1mm; }
+.box.say .t { color: var(--green); } .box.tip .t { color: var(--blue); } .box .t { color: var(--red); }
+.box p:last-child { margin-bottom: 0; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+.two figure { margin: 0; }
+.kbd { font-family: "Avenir Next", Arial, sans-serif; font-size: 8.6pt; border: 1px solid #b9ae9d; border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; background: #fff; }
+.small { font-size: 9pt; color: var(--muted); }
+svg text { font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif; }
+
+/* cover */
+.cover { height: 297mm; width: 210mm; position: relative; background: #141210; color: var(--bone); overflow: hidden; }
+.cover img { position: absolute; top: 0; left: 0; width: 210mm; height: 118mm; object-fit: cover; image-rendering: pixelated; opacity: .95; }
+.cover .fade { position: absolute; top: 80mm; left: 0; right: 0; height: 40mm; background: linear-gradient(transparent, #141210); }
+.cover .txt { position: absolute; top: 132mm; left: 20mm; right: 20mm; }
+.cover .kicker { font-family: "Avenir Next", Arial, sans-serif; letter-spacing: 3px; font-size: 9.5pt; color: #c9bfae; text-transform: uppercase; }
+.cover h1 { color: #efe6d6; font-size: 40pt; margin: 3mm 0 2mm; line-height: 1.05; }
+.cover h1 span { color: var(--red2); }
+.cover .sub { font-size: 13.5pt; color: #d8cfbf; max-width: 150mm; }
+.cover .meta { position: absolute; bottom: 20mm; left: 20mm; right: 20mm; font-family: "Avenir Next", Arial, sans-serif; font-size: 9.5pt; color: #a59c8d; border-top: 1px solid #3a342e; padding-top: 4mm; display:flex; justify-content: space-between; }
+
+/* toc */
+.toc ol { list-style: none; padding: 0; columns: 1; }
+.toc li { font-family: "Avenir Next", Arial, sans-serif; font-size: 10.5pt; padding: 1.4mm 0; border-bottom: 1px dotted var(--line); display: flex; gap: 4mm; }
+.toc li b { color: var(--red); width: 9mm; display: inline-block; }
+.toc li span.d { color: var(--muted); font-size: 9pt; margin-left: auto; text-align: right; }
+.wide figure img { max-height:150mm; } table.cat{font-size:8.1pt;break-inside:auto;margin:1mm 0} table.cat td,table.cat th{padding:.7mm 1.8mm;line-height:1.3}
+</style></head><body>
+<!-- ============================ COVER ============================ -->
+<section class="cover">
+  <img src="../pdf/img/03_level1_attack.png" alt="">
+  <div class="fade"></div>
+  <div class="txt">
+    <div class="kicker">Companion to "Skerry, explained from scratch"</div>
+    <h1>Skerry in UML<br><span>an object-oriented tour</span></h1>
+    <div class="sub">How to explain the whole game through its class diagrams: which objects exist, what each one is responsible for, how they relate, and where the four pillars of OOP appear in the design.</div>
+  </div>
+  <div class="meta"><span>Skerry · Java Swing platformer · 47 classes, 10 packages</span><span>Abid Hasan Utsha &amp; Fahad Mahbub</span></div>
+</section>
+
+<!-- ============================ TOC ============================ -->
+<section class="chapter toc">
+  <h1><span class="num">Contents</span>What's inside</h1>
+  <ol>
+    <li><b>1</b> Reading a UML class diagram <span class="d">boxes, visibility, the six kinds of line</span></li>
+    <li><b>2</b> Seeing the game as objects <span class="d">from game ideas to classes; the object tree</span></li>
+    <li><b>3</b> The architecture in one diagram <span class="d">the overview, walked through top to bottom</span></li>
+    <li><b>4</b> Pillar 1: Encapsulation <span class="d">private data, public behaviour</span></li>
+    <li><b>5</b> Pillar 2: Inheritance <span class="d">three class hierarchies</span></li>
+    <li><b>6</b> Pillar 3: Abstraction <span class="d">abstract classes, interfaces, managers</span></li>
+    <li><b>7</b> Pillar 4: Polymorphism <span class="d">one call, many behaviours</span></li>
+    <li><b>8</b> Interfaces and the State pattern <span class="d">how screens are switched</span></li>
+    <li><b>9</b> Relationships in depth <span class="d">composition, aggregation, association, dependency</span></li>
+    <li><b>10</b> Static members, enums and nested classes <span class="d">the "non-object" parts</span></li>
+    <li><b>11</b> Objects in motion: sequence diagrams <span class="d">start-up and a sword swing</span></li>
+    <li><b>12</b> Class catalogue <span class="d">all 47 classes: responsibility and collaborators</span></li>
+    <li><b>13</b> Evaluating the design <span class="d">SOLID, strengths, and what we'd improve</span></li>
+    <li><b>14</b> Presenting the project through UML <span class="d">a 10-minute script and likely questions</span></li>
+    <li><b>A</b> Appendix: the full diagrams <span class="d">landscape pages</span></li>
+  </ol>
+  <div class="box tip"><span class="t">How this guide fits with the other one</span>
+  <p><i>Skerry, explained from scratch</i> explains <b>how the game works</b> (game loop, collisions, levels). This guide explains <b>how the code is designed</b>: the classes, their relationships, and the object-oriented ideas behind them. Every diagram here was drawn from the real source code, and every code snippet is real. The diagram sources are in <code>docs/uml/</code> and <code>docs/uml/oop/</code>.</p></div>
+</section>
+
+<!-- ============================ 1 ============================ -->
+<section class="chapter">
+  <h1><span class="num">Chapter 1</span>Reading a UML class diagram</h1>
+  <p class="lead"><b>UML</b> (Unified Modeling Language) is the standard way to draw the structure of object-oriented software. A <b>class diagram</b> shows the classes (boxes) and how they relate (lines). It's like an architect's floor plan: it shows the structure, not every brick.</p>
+  <h2>Anatomy of a class box</h2>
+  <div class="two">
+  <div>
+<pre style="white-space:pre;font-size:7.6pt">┌────────────────────────────┐
+│        «abstract»          │ ← stereotype
+│          Entity            │ ← class name
+├────────────────────────────┤
+│ #float x, y                │ ← attributes
+│ #Rectangle2D.Float hitbox  │   (fields)
+│ #int currentHealth         │
+├────────────────────────────┤
+│ #initHitbox(int w, int h)  │ ← operations
+│ +getHitbox() : Rectangle2D │   name(params)
+└────────────────────────────┘     : return type</pre>
+  </div>
+  <div>
+  <table>
+    <tr><th>Mark</th><th>Meaning</th><th>Java</th></tr>
+    <tr><td><code>+</code></td><td>public: anyone can use it</td><td><code>public</code></td></tr>
+    <tr><td><code>-</code></td><td>private: only this class</td><td><code>private</code></td></tr>
+    <tr><td><code>#</code></td><td>protected: this class and subclasses</td><td><code>protected</code></td></tr>
+    <tr><td><u>underlined</u> / <code>$</code></td><td>static: belongs to the class</td><td><code>static</code></td></tr>
+    <tr><td><i>italic</i> / <code>*</code></td><td>abstract method</td><td><code>abstract</code></td></tr>
+  </table>
+  <p class="small">Stereotypes in «guillemets» label a special kind of class: <code>«interface»</code>, <code>«abstract»</code>, <code>«enumeration»</code>, <code>«utility»</code>. We also use them to show a Java library type a class extends or implements (<code>«JPanel»</code>, <code>«Runnable»</code>).</p>
+  </div>
+  </div>
+
+  <h2>The six kinds of line</h2>
+  <figure><img class="plain" src="dd/a-notation.png" style="max-width:62%"><figcaption><b>Figure 1.1 — The six relationships</b>, each shown with a real pair of classes from Skerry.</figcaption></figure>
+  <table>
+    <tr><th style="width:17%">Relationship</th><th style="width:22%">Drawn as</th><th style="width:20%">Read it as</th><th>What it looks like in Skerry's Java</th></tr>
+    <tr><td><b>Inheritance</b><br>(generalization)</td><td>solid line, hollow triangle at the parent</td><td>"Player <b>is an</b> Entity"</td><td><code>class Player extends Entity</code></td></tr>
+    <tr><td><b>Realization</b></td><td>dashed line, hollow triangle at the interface</td><td>"Menu <b>implements</b> Statemethods"</td><td><code>class Menu extends State implements Statemethods</code></td></tr>
+    <tr><td><b>Composition</b></td><td>solid line, <b>filled</b> diamond at the owner</td><td>"Playing <b>owns</b> a Player; the part lives and dies with the whole"</td><td><code>player = new Player(...)</code> inside <code>Playing</code>'s own setup</td></tr>
+    <tr><td><b>Aggregation</b></td><td>solid line, <b>hollow</b> diamond at the whole</td><td>"GameWindow <b>has</b> a GamePanel it didn't create"</td><td><code>new GameWindow(gamePanel)</code>: the panel is passed in from outside</td></tr>
+    <tr><td><b>Association</b></td><td>solid arrow</td><td>"Player <b>knows</b> Playing" (keeps a reference)</td><td>a field: <code>private Playing playing;</code></td></tr>
+    <tr><td><b>Dependency</b></td><td>dashed arrow</td><td>"Cannon <b>uses</b> Projectile" (briefly)</td><td>a parameter, local variable, static call or <code>new</code></td></tr>
+  </table>
+  <div class="box"><span class="t">A ladder of strength</span>
+  <p>From weakest to strongest coupling: <b>dependency</b> (uses it for a moment) → <b>association</b> (remembers it) → <b>aggregation</b> (has it as a part, but doesn't control its life) → <b>composition</b> (owns it and creates it; the part can't outlive the whole). Inheritance and realization are a different axis: they're about <i>types</i>, not about one object holding another.</p></div>
+  <h3>Multiplicity</h3>
+  <p>Numbers at the end of a line say <i>how many</i>. <code>Menu *-- "4" MenuButton</code> means a menu owns exactly four buttons. <code>Level *-- "*" Crabby</code> means a level owns any number (zero or more) of Root Horrors. <code>"1..*"</code> means at least one.</p>
+</section>
+
+<!-- ============================ 2 ============================ -->
+<section class="chapter">
+  <h1><span class="num">Chapter 2</span>Seeing the game as objects</h1>
+  <p class="lead">Object-oriented design starts by asking: <i>what things exist in this world, and what can each of them do?</i> The <b>nouns</b> become classes, the <b>verbs</b> become methods, and the <b>facts about each thing</b> become fields.</p>
+  <table>
+    <tr><th>In the game you see…</th><th>…so the code has a class</th><th>It knows (fields)</th><th>It can (methods)</th></tr>
+    <tr><td>a knight you control</td><td><code>Player</code></td><td>health, power, hitbox, facing</td><td>jump, attack, power dash, take damage</td></tr>
+    <tr><td>monsters</td><td><code>Crabby</code>, <code>Pinkstar</code>, <code>Shark</code></td><td>type, walk direction, health</td><td>patrol, see the player, attack, get hurt</td></tr>
+    <tr><td>a level</td><td><code>Level</code></td><td>tile grid, spawn point, lists of things in it</td><td>give its data to others</td></tr>
+    <tr><td>potions, crates, spikes, ballistas</td><td><code>Potion</code>, <code>GameContainer</code>, <code>Spike</code>, <code>Cannon</code></td><td>position, type, active</td><td>animate, bob, break, fire</td></tr>
+    <tr><td>a flying bolt</td><td><code>Projectile</code></td><td>position, direction</td><td>move, report its hitbox</td></tr>
+    <tr><td>the main menu, the level, options, credits</td><td><code>Menu</code>, <code>Playing</code>, <code>GameOptions</code>, <code>Credits</code></td><td>buttons, images</td><td>update, draw, react to input</td></tr>
+    <tr><td>buttons and pop-ups</td><td><code>MenuButton</code>, <code>UrmButton</code>, <code>PauseOverlay</code>…</td><td>bounds, hover/pressed state</td><td>update, draw, respond to clicks</td></tr>
+    <tr><td>music and sounds</td><td><code>AudioPlayer</code></td><td>clips, volume, mute flags</td><td>play song, play effect, mute</td></tr>
+    <tr><td>the game itself</td><td><code>Game</code></td><td>every screen, the panel, the thread</td><td>run the loop, update, render</td></tr>
+  </table>
+  <p>Some classes don't correspond to a visible thing. They exist to <b>organise</b> others: <code>LevelManager</code>, <code>EnemyManager</code> and <code>ObjectManager</code> look after a whole group of objects. <code>KeyboardInputs</code> and <code>MouseInputs</code> translate input. <code>HelpMethods</code>, <code>LoadSave</code> and <code>Constants</code> are shared toolboxes.</p>
+
+  <h2>The object tree at run-time</h2>
+  <p>When the game is running, the objects form a tree of ownership (composition). <code>Game</code> is the root, and everything else is created by, and lives inside, something above it.</p>
+  <div class="two" style="grid-template-columns: 0.9fr 1.1fr; align-items: start;">
+  <figure style="margin:0"><img class="plain" src="dd/f-composition.png" style="max-height:150mm"><figcaption><b>Figure 2.1 — Who owns whom.</b> Filled diamonds point at the owner.</figcaption></figure>
+  <div>
+  <p><b>How to read it, left to right:</b></p>
+  <ul>
+    <li><code>Game</code> owns the drawing surface (<code>GamePanel</code>, which owns the two input listeners), the audio, and one object per screen.</li>
+    <li><code>Playing</code>, the in-level screen, owns the <code>Player</code>, the three managers, four overlays, the rain and the speech bubbles.</li>
+    <li><code>LevelManager</code> owns all five <code>Level</code>s. <code>ObjectManager</code> owns the flying <code>Projectile</code>s.</li>
+    <li>The menus own their buttons.</li>
+  </ul>
+  <div class="box say"><span class="t">Say it like this</span><p>"The game is a tree of objects. <code>Game</code> owns the screens; the playing screen owns the player, the level manager and two other managers; the level manager owns the levels; and each level owns its monsters and objects. Each object is responsible only for itself and the parts it owns."</p></div>
+  <p>The tree is built in constructors, which is what makes these <b>compositions</b>:</p>
+<pre><span class="c">// Game.java</span>
+<span class="k">private void</span> initClasses() {
+    audioOptions = <span class="k">new</span> AudioOptions(<span class="k">this</span>);
+    audioPlayer  = <span class="k">new</span> AudioPlayer();
+    menu         = <span class="k">new</span> Menu(<span class="k">this</span>);
+    playing      = <span class="k">new</span> Playing(<span class="k">this</span>);
+    credits      = <span class="k">new</span> Credits(<span class="k">this</span>);
+    gameOptions  = <span class="k">new</span> GameOptions(<span class="k">this</span>);
+}</pre>
+  </div>
+  </div>
+</section>
+
+<!-- ============================ 3 ============================ -->
+<section class="chapter">
+  <h1><span class="num">Chapter 3</span>The architecture in one diagram</h1>
+  <p class="lead">Figure 3.1 is the diagram to open with when you present. It hides fields and methods and shows only the major classes and how they connect.</p>
+  <figure><img class="plain" src="dd/1-overview.png"><figcaption><b>Figure 3.1 — Architecture overview.</b></figcaption></figure>
+  <h3>Walk through it in six steps</h3>
+  <ol>
+    <li><b>Entry point.</b> <code>MainClass</code> has <code>main()</code>, and its only job is to create a <code>Game</code> (dashed arrow: dependency, "creates").</li>
+    <li><b>The boss.</b> <code>Game</code> is <code>«Runnable»</code>: it runs on its own thread as the game loop. It <i>creates</i> a <code>GameWindow</code> and <i>owns</i> the <code>GamePanel</code>, the audio objects and the four screens.</li>
+    <li><b>Input.</b> <code>GamePanel</code> owns a <code>KeyboardInputs</code> and a <code>MouseInputs</code>. They pass every event to whichever screen is current.</li>
+    <li><b>Screens.</b> <code>Menu</code>, <code>Playing</code>, <code>GameOptions</code> and <code>Credits</code> all <b>inherit</b> from <code>State</code> and <b>implement</b> the <code>Statemethods</code> interface. <code>State</code> switches the current <code>Gamestate</code> (an enum). This is the <b>State pattern</b> (chapter 8).</li>
+    <li><b>Gameplay.</b> <code>Playing</code> owns the <code>Player</code>, three managers, the overlays and the effects. The <code>EnemyManager</code> and <code>ObjectManager</code> both point at the current <code>Level</code>, which the <code>LevelManager</code> owns.</li>
+    <li><b>Detail views.</b> Each box expands into a detailed diagram: entities (chapter 5), objects (5), UI (5, 8) and the full diagrams in the appendix.</li>
+  </ol>
+  <h3>Packages: the first level of organisation</h3>
+  <p>Classes are grouped into <b>packages</b> by responsibility. A package is a namespace and a folder, and it's the first tool for keeping a design understandable:</p>
+  <table>
+    <tr><th>Package</th><th>Responsibility</th><th>Classes</th></tr>
+    <tr><td><code>main</code></td><td>Bootstrapping, window, game loop</td><td>4</td></tr>
+    <tr><td><code>inputs</code></td><td>Turning OS events into game calls</td><td>2</td></tr>
+    <tr><td><code>gamestates</code></td><td>Screens and switching between them</td><td>7 (incl. inner class <code>ShowEntity</code>)</td></tr>
+    <tr><td><code>entities</code></td><td>Living, moving, fighting things</td><td>7</td></tr>
+    <tr><td><code>levels</code></td><td>Level data and loading</td><td>2</td></tr>
+    <tr><td><code>objects</code></td><td>Non-living interactive things</td><td>9</td></tr>
+    <tr><td><code>effects</code></td><td>Visual extras</td><td>2</td></tr>
+    <tr><td><code>ui</code></td><td>Buttons and overlays</td><td>10</td></tr>
+    <tr><td><code>audio</code></td><td>Sound</td><td>1</td></tr>
+    <tr><td><code>utils</code></td><td>Shared static helpers and constants</td><td>3</td></tr>
+  </table>
+</section>
+
+<!-- ============================ 4 ============================ -->
+<section class="chapter">
+  <h1><span class="num">Chapter 4</span>Pillar 1: Encapsulation</h1>
+  <p class="lead"><b>Encapsulation</b> means an object keeps its data to itself (private fields) and lets others interact with it only through its methods. The object protects its own rules: no one else can put it into an invalid state.</p>
+  <p>In the class diagrams, look at the marks: almost every field is <code>-</code> (private) or <code>#</code> (protected), and the methods others use are <code>+</code> (public).</p>
+  <h2>Example 1: the player's health can't be broken</h2>
+  <p>Nothing outside <code>Player</code> can write <code>currentHealth = -500</code>. Enemies, spikes, potions and bolts must <i>ask</i> the player to change, and the player applies its own rules:</p>
+<pre><span class="c">// Player.java</span>
+<span class="k">public void</span> changeHealth(<span class="k">int</span> value) {
+    <span class="k">if</span> (value &lt; 0) {
+        <span class="k">if</span> (state == HIT) <span class="k">return</span>;          <span class="c">// rule: brief invulnerability after a hit</span>
+        <span class="k">else</span> newState(HIT);                <span class="c">// rule: taking damage plays the hit animation</span>
+    }
+    currentHealth += value;
+    currentHealth = Math.max(Math.min(currentHealth, maxHealth), 0);   <span class="c">// rule: always 0..100</span>
+}</pre>
+  <p>If health were a public field, every caller would have to remember all three rules, and one mistake anywhere would be a bug. Encapsulation puts the rules in <b>one</b> place.</p>
+
+  <h2>Example 2: hiding <i>how</i> sound works</h2>
+  <p><code>AudioPlayer</code> keeps its <code>Clip[] songs, effects</code>, volume and mute flags private. Other classes say <i>what</i> they want: <code>playEffect(JUMP)</code>, <code>setLevelSong(index)</code>, <code>toggleSongMute()</code>. They never touch Java's audio API. The <code>Player</code> doesn't know or care that a jump sound is a <code>Clip</code> rewound with <code>setMicrosecondPosition(0)</code>.</p>
+
+  <h2>Example 3: getters give read access only</h2>
+  <p><code>Level</code> has <code>private int[][] lvlData</code> and <code>private Point playerSpawn</code>, exposed through <code>getLevelData()</code> and <code>getPlayerSpawn()</code>, with no setters. Other objects can <i>read</i> the level, but only <code>Level</code> builds it (in its private <code>loadLevel()</code>).</p>
+
+  <h2>Example 4: private helper methods</h2>
+  <p>Encapsulation applies to behaviour too. <code>Player</code> has around 15 private methods (<code>updatePos</code>, <code>jump</code>, <code>checkAttack</code>, <code>updateHealthBar</code>…), marked <code>-</code> in Figure 5.1. Others just call <code>update()</code>; the internal steps are hidden and can change freely.</p>
+
+  <h2>Protected: encapsulation inside a family</h2>
+  <p><code>Entity</code>'s fields are <code>#</code> protected: <code>hitbox</code>, <code>currentHealth</code>, <code>inAir</code>… Subclasses (<code>Player</code>, <code>Enemy</code> and the three monsters) can use them directly because they <i>are</i> entities, but unrelated classes can't.</p>
+
+  <div class="box"><span class="t">Honest note</span>
+  <p>One piece of state breaks the rule: <code>Gamestate.state</code> is <code>public static</code>, a global variable that any class can change (for example <code>MenuButton.applyGamestate()</code> sets it directly). It works, but a stricter design would let only <code>Game</code> change the current screen, through a method like <code>game.setState(...)</code>. Mentioning this shows you understand <i>why</i> encapsulation matters.</p></div>
+</section>
+
+<!-- ============================ 5 ============================ -->
+<section class="chapter">
+  <h1><span class="num">Chapter 5</span>Pillar 2: Inheritance</h1>
+  <p class="lead"><b>Inheritance</b> lets a new class reuse an existing one and add to it: "a <code>Player</code> <b>is an</b> <code>Entity</code>, plus input and attacks". Shared code is written once in the parent. Skerry has <b>three inheritance hierarchies</b>.</p>
+  <h2>Hierarchy 1: Entity, the living things</h2>
+  <div class="two" style="grid-template-columns: 1.15fr 0.85fr; align-items:start">
+  <figure style="margin:0"><img class="plain" src="dd/b-entities.png"><figcaption><b>Figure 5.1 — The Entity hierarchy</b> with members. Two levels: <code>Entity → Enemy → Crabby / Pinkstar / Shark</code>.</figcaption></figure>
+  <div>
+  <p><b>What <code>Entity</code> gives everyone:</b> position, size, a hitbox and attack box, health, animation counters, air physics, and the knock-back logic (<code>pushBack</code>).</p>
+  <p><b>What <code>Enemy</code> adds for all monsters:</b> patrolling (<code>move</code>), sight (<code>canSeePlayer</code>), facing the player, range checks, landing a hit (<code>checkPlayerHit</code>), taking damage (<code>hurt</code>) and resetting.</p>
+  <p><b>What each monster adds:</b> only its <i>behaviour</i>, a private <code>updateBehavior</code> state machine. <code>Crabby</code> needs almost nothing else. <code>Pinkstar</code> adds rolling. <code>Shark</code> adds a lunge (<code>attackMove</code>).</p>
+  <div class="box tip"><span class="t">The payoff</span><p><code>Crabby.java</code> is only about 70 lines because about 300 lines of shared behaviour live in <code>Enemy</code> and <code>Entity</code>. A fourth monster would be just as small.</p></div>
+  </div>
+  </div>
+  <h3>Constructor chaining with <code>super(...)</code></h3>
+  <p>Creating a <code>Crabby</code> runs three constructors, from the child up to the root, each setting up its own layer:</p>
+<pre><span class="k">public</span> Crabby(<span class="k">float</span> x, <span class="k">float</span> y) {
+    <span class="k">super</span>(x, y, CRABBY_WIDTH, CRABBY_HEIGHT, CRABBY);   <span class="c">// → Enemy(...)</span>
+    initHitbox(22, 19);                                <span class="c">// inherited from Entity</span>
+    initAttackBox(82, 19, 30);                         <span class="c">// inherited from Enemy</span>
+}
+<span class="k">public</span> Enemy(<span class="k">float</span> x, <span class="k">float</span> y, <span class="k">int</span> w, <span class="k">int</span> h, <span class="k">int</span> enemyType) {
+    <span class="k">super</span>(x, y, w, h);                                 <span class="c">// → Entity(...)</span>
+    <span class="k">this</span>.enemyType = enemyType;
+    maxHealth = GetMaxHealth(enemyType); currentHealth = maxHealth;
+    walkSpeed = Game.SCALE * 0.35f;
+}</pre>
+</section>
+
+<section>
+  <h2>Hierarchy 2: GameObject, the non-living things</h2>
+  <div class="two" style="grid-template-columns: 0.8fr 1.2fr; align-items:start">
+  <figure style="margin:0"><img class="plain" src="dd/c-objects.png"><figcaption><b>Figure 5.2 — The GameObject hierarchy.</b></figcaption></figure>
+  <div>
+  <p><code>GameObject</code> gives every object a position, a type code, a hitbox, an <code>active</code> flag, and a shared animation routine (<code>updateAnimationTick</code>) that also handles "after a crate's break animation ends, deactivate it".</p>
+  <p>Each subclass adds only what's special: <code>Potion</code> bobs (<code>hoverOffset</code>), <code>GameContainer</code> sets its own hitbox size, <code>Cannon</code> remembers its tile row for aiming. <code>Spike</code> adds <b>nothing</b>; it's a <code>GameObject</code> with a specific hitbox. That's inheritance at its simplest.</p>
+  <div class="box"><span class="t">Why is Projectile not a GameObject?</span><p>Inheritance should model a true "is-a" with shared behaviour. A <code>Projectile</code> doesn't animate from a sprite strip, isn't loaded from the level map and moves every tick, so it was kept as a separate class. The diagram shows it linked to <code>Cannon</code> by a dependency ("fires"), not by inheritance. Knowing when <i>not</i> to inherit is part of good design.</p></div>
+  </div>
+  </div>
+
+  <h2>Hierarchy 3: PauseButton, the small buttons</h2>
+  <figure><img class="plain" src="dd/d-buttons.png" style="max-width:88%"><figcaption><b>Figure 5.3 — The button hierarchy.</b> <code>PauseButton</code> holds the position, size and clickable <code>bounds</code> rectangle. <code>UrmButton</code>, <code>SoundButton</code> and <code>VolumeButton</code> add their images and behaviour. <code>MenuButton</code> stands alone because it also carries a target <code>Gamestate</code>.</figcaption></figure>
+  <p>Because all three are <code>PauseButton</code>s, code that only needs "where is it and was it clicked?" can treat them alike (chapter 7).</p>
+  <h3>The "is-a" test</h3>
+  <p>Inheritance is right when the sentence "<i>X is a Y</i>" is true and X can be used anywhere a Y is expected. Root Horror <b>is an</b> Enemy ✓. Spike <b>is a</b> GameObject ✓. SoundButton <b>is a</b> PauseButton: true in code (it's a small button on the pause panel), even if the name sounds odd. If the sentence would be "<i>X has a Y</i>", use composition instead (chapter 9).</p>
+</section>
+
+<!-- ============================ 6 ============================ -->
+<section class="chapter">
+  <h1><span class="num">Chapter 6</span>Pillar 3: Abstraction</h1>
+  <p class="lead"><b>Abstraction</b> means showing <i>what</i> something does and hiding <i>how</i>. It lets you think about a large program one level at a time. Skerry uses it in three ways.</p>
+  <h2>1. Abstract classes: general ideas that can't exist alone</h2>
+  <p><code>Entity</code> and <code>Enemy</code> are declared <code>abstract</code> (shown as <code>«abstract»</code> in the diagrams). You can't write <code>new Enemy(...)</code>: there is no such thing as "just an enemy" in the game, only Root Horrors, Wicker Wretches and Mire Lurkers. The abstract class captures what they <i>all</i> have in common, and the concrete subclasses fill in the specifics.</p>
+<pre><span class="k">public abstract class</span> Entity { ... }          <span class="c">// "a living thing in the world"</span>
+<span class="k">public abstract class</span> Enemy <span class="k">extends</span> Entity { ... }   <span class="c">// "a hostile living thing"</span>
+<span class="k">public class</span> Crabby <span class="k">extends</span> Enemy { ... }    <span class="c">// a real, creatable monster</span></pre>
+
+  <h2>2. Interfaces: a promise of behaviour</h2>
+  <p>An <b>interface</b> is pure abstraction: a list of method signatures with no code. <code>Statemethods</code> says "a screen must be able to <code>update</code>, <code>draw</code>, and handle these six input events". It says nothing about <i>how</i>. Skerry also implements Java's own interfaces, which is how it plugs into the Java platform:</p>
+  <table>
+    <tr><th>Interface</th><th>Implemented by</th><th>Promise</th></tr>
+    <tr><td><code>Statemethods</code> (ours)</td><td>Menu, Playing, GameOptions, Credits</td><td>"I am a screen that can update, draw and take input"</td></tr>
+    <tr><td><code>Runnable</code> (Java)</td><td>Game</td><td>"I have a <code>run()</code> a <code>Thread</code> can execute": the game loop</td></tr>
+    <tr><td><code>KeyListener</code> (Java)</td><td>KeyboardInputs</td><td>"Swing may call my <code>keyPressed</code>/<code>keyReleased</code>"</td></tr>
+    <tr><td><code>MouseListener</code>, <code>MouseMotionListener</code></td><td>MouseInputs</td><td>"Swing may call my click/move/drag handlers"</td></tr>
+    <tr><td><code>WindowFocusListener</code></td><td>an anonymous class in GameWindow</td><td>"tell me when the window loses focus"</td></tr>
+  </table>
+
+  <h2>3. Layers of abstraction: managers and helpers</h2>
+  <p>Look at how little <code>Playing.update()</code> needs to know:</p>
+<pre>levelManager.update();
+objectManager.update(levelData, player);
+player.update();
+enemyManager.update(levelData);</pre>
+  <p><code>Playing</code> doesn't know there are three enemy types, how a ballista aims, or how water animates. Each manager is an abstraction over a whole group of objects. One level down, the managers don't know collision maths: they call <code>HelpMethods.CanMoveHere(...)</code>. And nobody but <code>LoadSave</code> knows how images are read from disk.</p>
+  <div class="box say"><span class="t">Say it like this</span><p>"Each layer only talks to the layer below through a few simple methods. <code>Game</code> says 'update the current screen'; <code>Playing</code> says 'update the player and the managers'; the managers update their objects; and everyone uses <code>HelpMethods</code> for collisions. You can understand any one layer without reading the others."</p></div>
+</section>
+
+<!-- ============================ 7 ============================ -->
+<section class="chapter">
+  <h1><span class="num">Chapter 7</span>Pillar 4: Polymorphism</h1>
+  <p class="lead"><b>Polymorphism</b> ("many forms") means one piece of code can work with objects of different classes, and each object responds in its own way. Skerry shows both kinds Java supports.</p>
+  <h2>Run-time polymorphism (subtyping and overriding)</h2>
+  <h3>a) A subclass object used as its parent type</h3>
+  <p>A method that accepts an <code>Enemy</code> works with <b>any</b> monster. Inside <code>Enemy</code>, the shared falling code checks spikes by passing <code>this</code>, which at run-time is a <code>Crabby</code>, <code>Pinkstar</code> or <code>Shark</code>:</p>
+<pre><span class="c">// Enemy.java (inherited by all three monsters)</span>
+playing.getObjectManager().checkSpikesTouched(<span class="k">this</span>);
+
+<span class="c">// ObjectManager.java: written once, works for every kind of Enemy</span>
+<span class="k">public void</span> checkSpikesTouched(Enemy e) {
+    <span class="k">for</span> (Spike s : currentLevel.getSpikes())
+        <span class="k">if</span> (s.getHitbox().intersects(e.getHitbox()))
+            e.hurt(200);
+}</pre>
+  <p>Likewise <code>Player.changeHealth(int value, Enemy e)</code> accepts whichever monster hit you and pushes the knight away from it. In the UI, <code>AudioOptions</code> and <code>PauseOverlay</code> have one helper, <code>isIn(MouseEvent e, PauseButton b)</code>, that works for a <code>SoundButton</code>, a <code>VolumeButton</code> or an <code>UrmButton</code>, because they're all <code>PauseButton</code>s (Figure 5.3).</p>
+  <h3>b) Overriding: Java calls <i>our</i> version</h3>
+  <p>When a class overrides an inherited method or implements an interface method, callers that only know the parent type get the child's behaviour. Skerry relies on this to plug into Java:</p>
+  <ul>
+    <li><code>GamePanel extends JPanel</code> and <b>overrides</b> <code>paintComponent(Graphics g)</code>. Swing calls it as a <code>JPanel</code>, and our drawing code runs.</li>
+    <li><code>Game implements Runnable</code>. The <code>Thread</code> only knows it has "some Runnable" and calls <code>run()</code>, which starts our game loop.</li>
+    <li><code>KeyboardInputs</code> and <code>MouseInputs</code> are registered as <code>KeyListener</code> / <code>MouseListener</code>. Swing calls <code>keyPressed(e)</code> without knowing our class exists.</li>
+    <li>Each screen <code>@Override</code>s the eight <code>Statemethods</code> methods with its own behaviour. <code>draw(g)</code> paints a menu in <code>Menu</code> and a whole level in <code>Playing</code>.</li>
+  </ul>
+  <h2>Compile-time polymorphism (overloading)</h2>
+  <p>Several methods share a name but take different parameters, and Java picks the right one from the arguments:</p>
+  <table>
+    <tr><th>Overloads</th><th>Why</th></tr>
+    <tr><td><code>Player.changeHealth(int)</code> / <code>changeHealth(int, Enemy)</code></td><td>Potions heal without a source; enemy hits also need the attacker, to push back in the right direction.</td></tr>
+    <tr><td><code>ObjectManager.checkSpikesTouched(Player)</code> / <code>(Enemy)</code></td><td>Same check, different consequence: the player dies; an enemy takes 200 damage.</td></tr>
+    <tr><td><code>Enemy.move(int[][])</code> / <code>Pinkstar.move(int[][], Playing)</code></td><td>The Wicker Wretch's roll needs access to <code>Playing</code> to show a bubble when it stops.</td></tr>
+    <tr><td><code>HelpMethods.IsFloor(hitbox, lvlData)</code> / <code>IsFloor(hitbox, xSpeed, lvlData)</code></td><td>"Is there floor under me?" vs "will there be floor after this step?"</td></tr>
+  </table>
+  <div class="box"><span class="t">Where polymorphism could go further</span>
+  <p>Two places still use explicit type checks where polymorphism could do the work: <code>Game.update()</code> uses a <code>switch</code> on the current <code>Gamestate</code>, and <code>EnemyManager</code> keeps three separate lists and loops (crabs, pinkstars, sharks). Chapter 13 shows the refactor: an abstract <code>update()</code> in <code>Enemy</code> and one <code>List&lt;Enemy&gt;</code>. Pointing this out shows you understand polymorphism deeply.</p></div>
+</section>
+
+<!-- ============================ 8 ============================ -->
+<section class="chapter">
+  <h1><span class="num">Chapter 8</span>Interfaces and the State pattern</h1>
+  <p class="lead">The game is always on one screen. Skerry models this with a classic design: an <b>enum</b> for "which screen", an <b>interface</b> for "what a screen can do", and a <b>base class</b> for "what all screens share".</p>
+  <div class="two" style="grid-template-columns: 1fr 1fr; align-items:start">
+  <figure style="margin:0"><img class="plain" src="dd/e-states.png"><figcaption><b>Figure 8.1 — The screen design.</b> Each screen <i>is a</i> <code>State</code> and <i>implements</i> <code>Statemethods</code>; <code>Game</code> owns one of each.</figcaption></figure>
+  <div>
+  <table>
+    <tr><th>Element</th><th>Role</th></tr>
+    <tr><td><code>Gamestate</code> «enumeration»</td><td>The fixed set of screens (PLAYING, MENU, OPTIONS, QUIT, CREDITS) and the static field holding the current one.</td></tr>
+    <tr><td><code>Statemethods</code> «interface»</td><td>The <b>contract</b>: every screen must update, draw and handle input.</td></tr>
+    <tr><td><code>State</code> (base class)</td><td><b>Shared code</b>: a reference to <code>Game</code>, a button hit-test <code>isIn(...)</code>, and <code>setGamestate(...)</code>, which also switches the music.</td></tr>
+    <tr><td><code>Menu</code>, <code>Playing</code>, <code>GameOptions</code>, <code>Credits</code></td><td>Concrete states, each with its own update, draw and input logic.</td></tr>
+    <tr><td><code>Game</code></td><td>The <b>context</b>: it holds the states and forwards update/render to the current one.</td></tr>
+  </table>
+  <div class="box tip"><span class="t">Interface + base class together</span><p>The interface says <i>what</i> every screen must do. The base class shares <i>how</i> the common parts work. Java allows only one parent class but many interfaces, so splitting "contract" from "shared code" keeps both flexible.</p></div>
+  </div>
+  </div>
+  <h3>Switching screens, step by step</h3>
+  <figure><img class="plain" src="dd/s3-switch.png"><figcaption><b>Figure 8.2 — Sequence: clicking "Play" on the menu.</b> The button changes <code>Gamestate.state</code>; on the next tick, <code>Game.update()</code> starts forwarding to <code>Playing</code> instead of <code>Menu</code>.</figcaption></figure>
+  <p>Overlays (pause, game over, level complete, game complete) aren't separate states. They're objects owned by <code>Playing</code> (composition), shown when one of its boolean flags is set. That's a design choice: they need the frozen level drawn behind them, which only <code>Playing</code> has.</p>
+</section>
+
+<!-- ============================ 9 ============================ -->
+<section class="chapter">
+  <h1><span class="num">Chapter 9</span>Relationships in depth</h1>
+  <p class="lead">Inheritance is "is-a". Everything else in the diagrams is some form of "has-a" or "uses-a". Choosing the right one, and keeping links few, is most of what good OO design is about.</p>
+  <h2>Composition: owns, creates, controls the life of</h2>
+  <p>The strongest link. The whole <b>creates</b> the part and nothing else owns it. Examples: <code>Playing</code> creates its <code>Player</code>, managers, overlays and rain in <code>initClasses()</code>. <code>Menu</code> creates its four <code>MenuButton</code>s. <code>PauseOverlay</code> creates three <code>UrmButton</code>s. <code>ObjectManager</code> creates <code>Projectile</code>s when a ballista fires and keeps them in its own list. (Full tree: Figure 2.1.)</p>
+  <p class="small">"Composition over inheritance" is a well-known guideline. <code>Playing</code> isn't a kind of <code>Player</code> or <code>LevelManager</code>; it is <i>made of</i> them.</p>
+
+  <h2>Aggregation and shared references: has, but doesn't own</h2>
+  <div class="two" style="grid-template-columns: 1.1fr 0.9fr; align-items:start">
+  <figure style="margin:0"><img class="plain" src="dd/g-level.png"><figcaption><b>Figure 9.1 — Levels and the managers.</b> <code>LevelManager</code> <i>owns</i> the levels; the other two managers only <i>point at</i> the current one.</figcaption></figure>
+  <div>
+  <p><code>GameWindow o-- GamePanel</code> is aggregation: the window holds a panel that <code>Game</code> created and passed in.</p>
+  <p>Figure 9.1 shows a subtler case. Each <code>Level</code> is owned by <code>LevelManager</code> (composition) and owns its monsters and objects. <code>EnemyManager</code> and <code>ObjectManager</code> each keep a <code>currentLevel</code> reference: an <b>association</b>, not ownership. On a level change they're handed the new level (<code>loadEnemies(level)</code>, <code>loadObjects(level)</code>).</p>
+  <p>The <b>multiplicities</b> say a level contains any number (<code>*</code>) of each kind of monster and object, and the manager holds <code>1..*</code> levels.</p>
+  </div>
+  </div>
+
+  <h2>Association: back-references to the owner</h2>
+  <div class="two" style="grid-template-columns: 0.8fr 1.2fr; align-items:start">
+  <figure style="margin:0"><img class="plain" src="dd/h-backrefs.png"><figcaption><b>Figure 9.2 — Two-way links</b> between <code>Playing</code> and its parts.</figcaption></figure>
+  <div>
+  <p>Many parts keep a reference <b>back</b> to their owner: <code>Player</code>, <code>EnemyManager</code>, <code>ObjectManager</code> and the overlays all store <code>private Playing playing</code>. That's how they reach siblings: the player asks <code>playing.checkEnemyHit(...)</code>, and an enemy asks <code>playing.getObjectManager()</code>. Through <code>State.game</code>, they can reach the <code>AudioPlayer</code>.</p>
+  <p>This is a deliberate, practical choice: <code>Playing</code> acts as a <b>mediator</b>, the one hub everyone talks through. The cost is <b>two-way coupling</b>: <code>Playing</code> knows <code>Player</code> and <code>Player</code> knows <code>Playing</code>, so neither can be reused or tested alone. Chapter 13 discusses this.</p>
+  </div>
+  </div>
+
+  <h2>Dependency: uses for a moment</h2>
+  <p>The weakest link: a parameter, a local variable, a <code>new</code>, or a static call. <code>MainClass</code> depends on <code>Game</code> (creates it and forgets it). <code>Game</code> depends on <code>GameWindow</code> (creates it; never stores it). Almost every class depends on <code>LoadSave</code>, <code>HelpMethods</code> or <code>Constants</code> through static calls (Figure 10.1).</p>
+</section>
+
+<!-- ============================ 10 ============================ -->
+<section class="chapter">
+  <h1><span class="num">Chapter 10</span>Static members, enums and nested classes</h1>
+  <p class="lead">Not everything in a Java program is an object you create. These parts of the diagrams use special notation.</p>
+  <figure><img class="plain" src="dd/i-utils.png"><figcaption><b>Figure 10.1 — Utility classes</b> and some of their users (dashed arrows are dependencies). Underlined members are static.</figcaption></figure>
+  <table>
+    <tr><th style="width:24%">Feature</th><th>In Skerry</th><th style="width:34%">Why</th></tr>
+    <tr><td><b>Utility class</b> «utility» (all static)</td><td><code>HelpMethods</code> (collision and sight checks), <code>LoadSave</code> (file loading and file names), <code>Constants</code></td><td>Pure functions with no state of their own. You never create a <code>HelpMethods</code> object; you call <code>HelpMethods.CanMoveHere(...)</code>.</td></tr>
+    <tr><td><b>Static nested classes</b></td><td><code>Constants.EnemyConstants</code>, <code>PlayerConstants</code>, <code>ObjectConstants</code>, <code>UI.Buttons</code>, <code>Directions</code>…</td><td>Group related constants into namespaces, e.g. <code>EnemyConstants.GetMaxHealth(CRABBY)</code>.</td></tr>
+    <tr><td><b>Static fields</b></td><td><code>Game.SCALE</code>, <code>TILES_SIZE</code>, <code>GAME_WIDTH</code>; <code>AudioPlayer.JUMP</code></td><td>One value for the whole program, computed once at start-up.</td></tr>
+    <tr><td><b>Enum</b> «enumeration»</td><td><code>Gamestate</code> {PLAYING, MENU, OPTIONS, QUIT, CREDITS}</td><td>A type-safe fixed set: you can't accidentally set the screen to "MENNU" or 7.</td></tr>
+    <tr><td><b>Inner class</b></td><td><code>Credits.ShowEntity</code> (private)</td><td>A tiny helper (an animated character under the credits) that only <code>Credits</code> needs, hidden inside it.</td></tr>
+    <tr><td><b>Anonymous class</b></td><td><code>new WindowFocusListener() { ... }</code> in <code>GameWindow</code></td><td>A one-off object implementing an interface, defined at the point of use.</td></tr>
+  </table>
+  <div class="box"><span class="t">Static vs. object: how to explain the choice</span>
+  <p>Use an <b>object</b> when there is <i>state</i> that belongs to one thing (this crab's health). Use <b>static</b> when the code depends only on its inputs (is this rectangle inside a wall?) or the value is truly global (the screen scale). Type numbers such as <code>CRABBY = 0</code> are static ints because they must match the colour values in the level PNGs.</p></div>
+</section>
+
+<!-- ============================ 11 ============================ -->
+<section class="chapter">
+  <h1><span class="num">Chapter 11</span>Objects in motion: sequence diagrams</h1>
+  <p class="lead">A class diagram shows <b>structure</b>, the static design. A <b>sequence diagram</b> shows <b>behaviour</b>: which objects send which messages, in what order. Time flows down; each vertical line is one object; each arrow is a method call.</p>
+  <h2>Start-up</h2>
+  <figure><img class="plain" src="dd/s1-startup.png" style="max-height:150mm"><figcaption><b>Figure 11.1 — From <code>main</code> to a running game.</b> <code>Game</code> builds its parts, the panel attaches its listeners, the window shows the panel, and a <code>Thread</code> starts calling <code>run()</code>. From then on the loop drives everything.</figcaption></figure>
+</section>
+<section class="chapter">
+  <h2 style="margin-top:0">A sword swing that wins the level</h2>
+  <figure><img class="plain" src="dd/s2-attack.png" style="max-height:175mm"><figcaption><b>Figure 11.2 — Collaboration between objects</b> when the player kills the last monster.</figcaption></figure>
+  <p>This shows <b>responsibilities</b> in action. The input object only <i>reports</i> the click; the player only <i>sets a flag</i>, then checks on the next update; <code>Playing</code> <i>routes</i> the request; <code>EnemyManager</code> <i>finds</i> the target; the <code>Crabby</code> <i>decides</i> its own fate in <code>hurt()</code>; and the manager <i>notices</i> no enemies remain and reports back. Each object does one small job, and no object does another's.</p>
+</section>
+
+<!-- ============================ 12 ============================ -->
+<section class="chapter">
+  <h1><span class="num">Chapter 12</span>Class catalogue</h1>
+  <p class="lead">Every class, with its <b>responsibility</b> (what it's for) and its main <b>collaborators</b> (who it works with). This is the CRC-card view of the design: <b>C</b>lass, <b>R</b>esponsibility, <b>C</b>ollaborators.</p>
+  <table class="cat">
+    <tr><th style="width:19%">Class</th><th style="width:15%">Kind</th><th>Responsibility</th><th style="width:27%">Collaborators</th></tr>
+    <tr><td colspan="4" style="background:#f4efe6"><b>main</b></td></tr>
+    <tr><td>MainClass</td><td>class</td><td>Program entry point</td><td>Game</td></tr>
+    <tr><td>Game</td><td>class, Runnable</td><td>Owns screens and audio; runs the loop; routes update/render to the current screen; computes SCALE</td><td>GamePanel, GameWindow, all States, AudioPlayer, Gamestate</td></tr>
+    <tr><td>GameWindow</td><td>class</td><td>The OS window; reports focus loss</td><td>GamePanel, Game</td></tr>
+    <tr><td>GamePanel</td><td>JPanel subclass</td><td>Drawing surface; holds the input listeners</td><td>Game, KeyboardInputs, MouseInputs</td></tr>
+    <tr><td colspan="4" style="background:#f4efe6"><b>inputs</b></td></tr>
+    <tr><td>KeyboardInputs</td><td>KeyListener</td><td>Forward key events to the current screen</td><td>GamePanel → Game → State</td></tr>
+    <tr><td>MouseInputs</td><td>Mouse(Motion)Listener</td><td>Forward mouse events to the current screen</td><td>GamePanel → Game → State</td></tr>
+    <tr><td colspan="4" style="background:#f4efe6"><b>gamestates</b></td></tr>
+    <tr><td>Gamestate</td><td>enum</td><td>The set of screens and the current one</td><td>Game, State, MenuButton</td></tr>
+    <tr><td>Statemethods</td><td>interface</td><td>Contract every screen fulfils</td><td>(implemented by the 4 screens)</td></tr>
+    <tr><td>State</td><td>base class</td><td>Shared screen code: game reference, hit-test, switch screen and music</td><td>Game, AudioPlayer, Gamestate</td></tr>
+    <tr><td>Menu</td><td>State</td><td>Main menu: background and four buttons</td><td>MenuButton</td></tr>
+    <tr><td>Playing</td><td>State</td><td>The level screen: owns player, managers, overlays, effects; camera; win/lose flags; routes interactions</td><td>Player, LevelManager, EnemyManager, ObjectManager, overlays, Rain, DialogueEffect</td></tr>
+    <tr><td>GameOptions</td><td>State</td><td>Options screen</td><td>AudioOptions, UrmButton</td></tr>
+    <tr><td>Credits</td><td>State</td><td>Scrolling credits with walking characters</td><td>ShowEntity, LoadSave</td></tr>
+    <tr><td>ShowEntity</td><td>private inner class</td><td>One animated character under the credits</td><td>Credits</td></tr>
+    <tr><td colspan="4" style="background:#f4efe6"><b>entities</b></td></tr>
+    <tr><td>Entity</td><td>abstract class</td><td>Shared state and physics of living things: hitbox, health, animation, knock-back</td><td>HelpMethods</td></tr>
+    <tr><td>Player</td><td>Entity</td><td>The knight: movement, jump, attack, dash, health and power, HUD</td><td>Playing, HelpMethods, LoadSave, AudioPlayer</td></tr>
+    <tr><td>Enemy</td><td>abstract Entity</td><td>Shared monster behaviour: patrol, sight, range, hurt, reset</td><td>Player, Playing, ObjectManager</td></tr>
+    <tr><td>Crabby</td><td>Enemy</td><td>Root Horror: walk, face player, swipe</td><td>Playing, Player</td></tr>
+    <tr><td>Pinkstar</td><td>Enemy</td><td>Wicker Wretch: rest, then roll at the player</td><td>Playing, Player</td></tr>
+    <tr><td>Shark</td><td>Enemy</td><td>Mire Lurker: lunge attack</td><td>Playing, Player</td></tr>
+    <tr><td>EnemyManager</td><td>manager</td><td>Load, update and draw enemies; detect hits; detect level cleared</td><td>Playing, Level, Crabby, Pinkstar, Shark</td></tr>
+    <tr><td colspan="4" style="background:#f4efe6"><b>levels</b></td></tr>
+    <tr><td>Level</td><td>class</td><td>Build a level from a PNG: tile grid, spawn, lists of creatures and objects</td><td>all entity and object classes</td></tr>
+    <tr><td>LevelManager</td><td>manager</td><td>Own all levels, track the current one, draw tiles and water</td><td>Game, Level, LoadSave</td></tr>
+  </table>
+</section>
+<section>
+  <table class="cat">
+    <tr><th style="width:19%">Class</th><th style="width:15%">Kind</th><th>Responsibility</th><th style="width:27%">Collaborators</th></tr>
+    <tr><td colspan="4" style="background:#f4efe6"><b>objects</b></td></tr>
+    <tr><td>GameObject</td><td>base class</td><td>Shared state of objects: position, type, hitbox, active, animation</td><td>Constants</td></tr>
+    <tr><td>Potion</td><td>GameObject</td><td>Bob in place; collected for health or power</td><td>ObjectManager</td></tr>
+    <tr><td>GameContainer</td><td>GameObject</td><td>Crate or barrel; breaks and drops a potion</td><td>ObjectManager</td></tr>
+    <tr><td>Spike</td><td>GameObject</td><td>Deadly stakes</td><td>ObjectManager</td></tr>
+    <tr><td>Cannon</td><td>GameObject</td><td>Ballista; animates and fires when the player is in sight</td><td>ObjectManager, Projectile</td></tr>
+    <tr><td>Projectile</td><td>class</td><td>A bolt flying in a straight line</td><td>ObjectManager, HelpMethods</td></tr>
+    <tr><td>BackgroundTree</td><td>class</td><td>Swaying foreground tree</td><td>ObjectManager</td></tr>
+    <tr><td>Grass</td><td>class</td><td>Decorative grass tuft (data only)</td><td>Level, ObjectManager</td></tr>
+    <tr><td>ObjectManager</td><td>manager</td><td>Update and draw all objects; potions, spikes, crates, ballistas and bolts</td><td>Playing, Level, Player, Enemy</td></tr>
+    <tr><td colspan="4" style="background:#f4efe6"><b>effects</b></td></tr>
+    <tr><td>Rain</td><td>class</td><td>1,000 falling droplets</td><td>Playing</td></tr>
+    <tr><td>DialogueEffect</td><td>class</td><td>"!" / "?" bubble above an enemy (recycled)</td><td>Playing</td></tr>
+    <tr><td colspan="4" style="background:#f4efe6"><b>ui</b></td></tr>
+    <tr><td>MenuButton</td><td>class</td><td>Text button that switches to a Gamestate</td><td>Gamestate, Menu, GameCompletedOverlay</td></tr>
+    <tr><td>PauseButton</td><td>base class</td><td>Position, size and clickable bounds</td><td>(parent of the 3 below)</td></tr>
+    <tr><td>UrmButton</td><td>PauseButton</td><td>Round Unpause / Replay / Menu button</td><td>overlays, GameOptions</td></tr>
+    <tr><td>SoundButton</td><td>PauseButton</td><td>Mute toggle (music or SFX)</td><td>AudioOptions</td></tr>
+    <tr><td>VolumeButton</td><td>PauseButton</td><td>Draggable volume slider</td><td>AudioOptions</td></tr>
+    <tr><td>AudioOptions</td><td>class</td><td>Shared audio controls panel</td><td>Game, AudioPlayer, the 3 buttons</td></tr>
+    <tr><td>PauseOverlay</td><td>class</td><td>Pause panel: audio and three buttons</td><td>Playing, AudioOptions, UrmButton</td></tr>
+    <tr><td>GameOverOverlay</td><td>class</td><td>Death panel: menu or retry</td><td>Playing, UrmButton</td></tr>
+    <tr><td>LevelCompletedOverlay</td><td>class</td><td>Victory panel: menu or next level</td><td>Playing, UrmButton</td></tr>
+    <tr><td>GameCompletedOverlay</td><td>class</td><td>Final panel: menu or credits</td><td>Playing, MenuButton</td></tr>
+    <tr><td colspan="4" style="background:#f4efe6"><b>audio</b> and <b>utils</b></td></tr>
+    <tr><td>AudioPlayer</td><td>class</td><td>Load and play songs and effects; volume; mute</td><td>Game, State, Player, AudioOptions</td></tr>
+    <tr><td>Constants</td><td>utility</td><td>All tuning numbers and type codes, in nested classes</td><td>(used everywhere)</td></tr>
+    <tr><td>HelpMethods</td><td>utility</td><td>Collision, floor, water and line-of-sight tests</td><td>Entity, Enemy, Player, ObjectManager</td></tr>
+    <tr><td>LoadSave</td><td>utility</td><td>Load images and level files; file names</td><td>(used by all classes that draw)</td></tr>
+  </table>
+</section>
+
+<!-- ============================ 13 ============================ -->
+<section class="chapter">
+  <h1><span class="num">Chapter 13</span>Evaluating the design</h1>
+  <p class="lead">A strong presentation doesn't just describe the design, it <b>judges</b> it. Here is Skerry measured against the five <b>SOLID</b> principles of object-oriented design.</p>
+  <table>
+    <tr><th style="width:24%">Principle</th><th style="width:38%">Where Skerry follows it ✓</th><th>Where it could improve △</th></tr>
+    <tr><td><b>S</b>ingle Responsibility<br><span class="small">a class should have one reason to change</span></td><td>Managers each own one group. <code>AudioPlayer</code> only does sound, <code>LoadSave</code> only loads files, <code>HelpMethods</code> only does collision maths. Each button draws only itself.</td><td><code>Playing</code> (≈460 lines) handles the camera, clouds, ship animation, dialogue, overlays, input routing and win/lose. A <code>Camera</code> or <code>Background</code> class could take some of that.</td></tr>
+    <tr><td><b>O</b>pen/Closed<br><span class="small">open to extension, closed to modification</span></td><td>New <b>levels</b> need no code at all (a new PNG). New <b>objects</b> extend <code>GameObject</code>, and new <b>screens</b> implement <code>Statemethods</code>.</td><td>A new <b>enemy type</b> needs edits in <code>Level</code>, <code>EnemyManager</code> (a new list, loop and draw method) and <code>Constants</code>.</td></tr>
+    <tr><td><b>L</b>iskov Substitution<br><span class="small">a subclass must work wherever its parent does</span></td><td>Any monster can be passed where an <code>Enemy</code> is expected (<code>checkSpikesTouched(Enemy)</code>, <code>changeHealth(int, Enemy)</code>); any small button where a <code>PauseButton</code> is.</td><td>No violations found.</td></tr>
+    <tr><td><b>I</b>nterface Segregation<br><span class="small">don't force classes to implement methods they don't need</span></td><td><code>Statemethods</code> is small and focused on screens.</td><td><code>Credits</code> implements five mouse/key methods as <b>empty</b> bodies because the interface requires them. Separate <code>Updatable</code>, <code>Drawable</code> and <code>InputHandler</code> interfaces would fix this.</td></tr>
+    <tr><td><b>D</b>ependency Inversion<br><span class="small">depend on abstractions, not concrete classes</span></td><td>Swing integration depends only on Java interfaces (<code>Runnable</code>, listeners). Enemy code works with the abstract <code>Enemy</code> type.</td><td><code>Game</code> holds four concretely-typed screens and picks one with a <code>switch</code>; components reach siblings through the concrete <code>Playing</code> class.</td></tr>
+  </table>
+  <h2>A refactor you can propose</h2>
+  <div class="two" style="grid-template-columns: 0.85fr 1.15fr; align-items:start">
+  <figure style="margin:0"><img class="plain" src="dd/j-refactor.png"><figcaption><b>Figure 13.1 — Proposed:</b> abstract <code>update</code>/<code>draw</code> in <code>Enemy</code>, and one list in the manager.</figcaption></figure>
+  <div>
+  <p>Today, <code>EnemyManager</code> has three lists and three loops. If <code>Enemy</code> declared <code>update(...)</code> and <code>draw(...)</code> as <b>abstract methods</b>, every monster would be forced to provide them, and the manager could treat all monsters the same way:</p>
+<pre><span class="k">private</span> List&lt;Enemy&gt; enemies;      <span class="c">// any kind of monster</span>
+
+<span class="k">public void</span> update(<span class="k">int</span>[][] lvlData) {
+    <span class="k">for</span> (Enemy e : enemies)
+        <span class="k">if</span> (e.isActive())
+            e.update(lvlData, playing);  <span class="c">// each monster's own behaviour</span>
+}</pre>
+  <p>That is polymorphism replacing duplication. Adding a fourth monster would then need <b>no change</b> to <code>EnemyManager</code>, satisfying Open/Closed. The same idea applies to <code>Game</code>: a <code>Map&lt;Gamestate, Statemethods&gt;</code> could replace the <code>switch</code>.</p>
+  </div>
+  </div>
+  <div class="box say"><span class="t">Say it like this</span><p>"The design uses inheritance to share code and managers to organise objects. Its main weakness is that some code still checks types by hand instead of using polymorphism. With an abstract <code>update</code> on <code>Enemy</code>, the enemy manager would shrink to one loop and new monsters could be added without touching it."</p></div>
+</section>
+
+<!-- ============================ 14 ============================ -->
+<section class="chapter">
+  <h1><span class="num">Chapter 14</span>Presenting the project through UML</h1>
+  <h2>A 10-minute script</h2>
+  <table>
+    <tr><th style="width:9%">Time</th><th style="width:26%">Show</th><th>Say</th></tr>
+    <tr><td>0:00</td><td>The game running</td><td>"Skerry is a 2D platformer in pure Java: 47 classes in 10 packages. Let me show you how it's designed."</td></tr>
+    <tr><td>1:00</td><td>Fig 3.1 overview</td><td>Walk the six steps: entry point → Game → input → screens → gameplay → detail.</td></tr>
+    <tr><td>2:30</td><td>Fig 2.1 object tree</td><td>"At run-time it's a tree of composed objects; each owns its parts."</td></tr>
+    <tr><td>3:30</td><td>Fig 5.1 entities</td><td><b>Inheritance</b> and <b>abstraction</b>: Entity → Enemy → three monsters; super() chain; abstract classes.</td></tr>
+    <tr><td>5:00</td><td>Player.changeHealth code</td><td><b>Encapsulation</b>: private health, rules enforced in one method.</td></tr>
+    <tr><td>6:00</td><td>checkSpikesTouched(Enemy)</td><td><b>Polymorphism</b>: one method for every monster; overriding paintComponent/run; overloading.</td></tr>
+    <tr><td>7:00</td><td>Fig 8.1 states</td><td>Interface + base class + enum = the State pattern.</td></tr>
+    <tr><td>8:00</td><td>Fig 11.2 sequence</td><td>"Here are the objects collaborating when I swing the sword."</td></tr>
+    <tr><td>9:00</td><td>Fig 13.1 refactor</td><td>Honest evaluation against SOLID and the improvement we'd make next.</td></tr>
+  </table>
+  <h2>Questions you'll likely get</h2>
+  <table>
+    <tr><th style="width:36%">Question</th><th>Answer</th></tr>
+    <tr><td>Where are the four pillars in your code?</td><td><b>Encapsulation</b>: private fields with methods like <code>changeHealth</code>. <b>Inheritance</b>: the Entity, GameObject and PauseButton hierarchies. <b>Abstraction</b>: abstract <code>Entity</code>/<code>Enemy</code>, the <code>Statemethods</code> interface, managers. <b>Polymorphism</b>: <code>checkSpikesTouched(Enemy)</code>, the overridden <code>paintComponent</code>/<code>run</code>, the overloaded <code>changeHealth</code>.</td></tr>
+    <tr><td>Why is Entity abstract?</td><td>It's a general idea, "a living thing", that shouldn't be created on its own. Only concrete subclasses like Player and Crabby exist in the game.</td></tr>
+    <tr><td>Interface vs abstract class?</td><td>An interface (<code>Statemethods</code>) is a pure contract with no code, and a class can implement many. An abstract class (<code>Entity</code>) shares real fields and code, and a class can extend only one. We use both for screens: <code>State</code> for shared code, <code>Statemethods</code> for the contract.</td></tr>
+    <tr><td>Composition vs aggregation here?</td><td>Composition: <code>Playing</code> creates and owns its <code>Player</code>. Aggregation: <code>GameWindow</code> holds a <code>GamePanel</code> it was given. Association: managers point at the current <code>Level</code> without owning it.</td></tr>
+    <tr><td>Why is Projectile not a GameObject?</td><td>It doesn't share GameObject's behaviour (sprite-strip animation, level-map loading), so inheriting would be a false "is-a".</td></tr>
+    <tr><td>Why are HelpMethods static?</td><td>They have no state; they only compute answers from their inputs, so creating objects would add nothing.</td></tr>
+    <tr><td>What design pattern(s) did you use?</td><td><b>State</b> (screens), <b>Game Loop</b>, <b>Manager/Mediator</b> (Playing and the managers), <b>Observer</b> (Swing listeners), light <b>Object Pool</b> (recycled speech bubbles).</td></tr>
+    <tr><td>What's the weakest part of the design?</td><td>Type-specific lists and switches instead of polymorphism, and the two-way coupling with <code>Playing</code>. Show Figure 13.1.</td></tr>
+    <tr><td>How would you add a new enemy?</td><td>Extend <code>Enemy</code>; write its behaviour in <code>update</code>; add its constants and a green value for the level PNG; load it in <code>Level</code>; update and draw it in <code>EnemyManager</code>. After the refactor, only the first three steps would remain.</td></tr>
+  </table>
+  <p class="small" style="margin-top:6mm">The game engine follows KaarinGaming's Java platformer tutorial series; the team extended it with new enemies, effects, levels, the power attack, credits, screen scaling and the art overhaul. The diagrams and this analysis describe the code as it is in this repository.</p>
+</section>
+
+<!-- ============================ APPENDIX ============================ -->
+<section class="wide"><h1 style="font-size:16pt;margin-bottom:2mm"><span class="num">Appendix A</span>Start-up, input and screens</h1><figure><img class="plain" src="dd/2-core-and-states.png" style="max-height:150mm"><figcaption><b>Figure A.1</b> — <code>main</code>, <code>inputs</code> and <code>gamestates</code> packages with members.</figcaption></figure></section>
+<section class="wide"><h1 style="font-size:16pt;margin-bottom:2mm"><span class="num">Appendix A</span>Gameplay: entities, levels and objects</h1><figure><img class="plain" src="dd/3-gameplay.png" style="max-height:150mm"><figcaption><b>Figure A.2</b> — <code>entities</code>, <code>levels</code>, <code>objects</code> and <code>effects</code> packages with members.</figcaption></figure></section>
+<section class="wide"><h1 style="font-size:16pt;margin-bottom:2mm"><span class="num">Appendix A</span>UI and audio</h1><figure><img class="plain" src="dd/4-ui-and-audio.png" style="max-height:150mm"><figcaption><b>Figure A.3</b> — <code>ui</code> and <code>audio</code> packages. The complete single diagram of all 47 classes is <code>docs/uml/0-full-class-diagram.svg</code>.</figcaption></figure></section>
+</body></html>

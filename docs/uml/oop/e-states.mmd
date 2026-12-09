@@ -1,0 +1,58 @@
+classDiagram
+direction TB
+class Game {
+  <<Runnable>>
+  -Menu menu
+  -Playing playing
+  -GameOptions gameOptions
+  -Credits credits
+  +update()
+  +render(Graphics g)
+  +run()
+}
+class Gamestate {
+  <<enumeration>>
+  PLAYING
+  MENU
+  OPTIONS
+  QUIT
+  CREDITS
+  +Gamestate state$
+}
+class Statemethods {
+  <<interface>>
+  +update()
+  +draw(Graphics g)
+  +mouseClicked(MouseEvent e)
+  +mousePressed(MouseEvent e)
+  +mouseReleased(MouseEvent e)
+  +mouseMoved(MouseEvent e)
+  +keyPressed(KeyEvent e)
+  +keyReleased(KeyEvent e)
+}
+class State {
+  #Game game
+  +State(Game game)
+  +isIn(MouseEvent e, MenuButton mb) boolean
+  +getGame() Game
+  +setGamestate(Gamestate state)
+}
+class Menu
+class Playing
+class GameOptions
+class Credits
+State <|-- Menu
+State <|-- Playing
+State <|-- GameOptions
+State <|-- Credits
+Statemethods <|.. Menu
+Statemethods <|.. Playing
+Statemethods <|.. GameOptions
+Statemethods <|.. Credits
+Game *-- Menu
+Game *-- Playing
+Game *-- GameOptions
+Game *-- Credits
+State --> Game
+Game ..> Gamestate : reads
+State ..> Gamestate : writes

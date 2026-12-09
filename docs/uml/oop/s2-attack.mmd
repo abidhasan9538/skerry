@@ -1,0 +1,22 @@
+sequenceDiagram
+autonumber
+participant MI as MouseInputs
+participant PL as Playing
+participant P as Player
+participant EM as EnemyManager
+participant C as Crabby (an Enemy)
+participant AP as AudioPlayer
+MI->>PL: mouseClicked(e)
+PL->>P: setAttacking(true)
+Note over P: only a flag is set
+PL->>P: update()  (next tick)
+P->>P: updateAttackBox(), setAnimation()
+P->>PL: checkEnemyHit(attackBox)
+PL->>EM: checkEnemyHit(attackBox)
+EM->>C: getHitbox().intersects(attackBox)?
+EM->>C: hurt(20)
+C->>C: newState(HIT or DEAD)
+P->>AP: playAttackSound()
+PL->>EM: update(lvlData)  (later ticks)
+EM->>C: isActive()?  — false for all
+EM->>PL: setLevelCompleted(true)

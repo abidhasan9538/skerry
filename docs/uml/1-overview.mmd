@@ -1,0 +1,58 @@
+---
+title: Skerry — Architecture Overview
+---
+classDiagram
+direction TB
+class MainClass
+class Game { <<Runnable>> }
+class GameWindow
+class GamePanel { <<JPanel>> }
+class KeyboardInputs { <<KeyListener>> }
+class MouseInputs { <<MouseListener>> }
+class AudioPlayer
+class AudioOptions
+class State
+class Statemethods { <<interface>> }
+class Gamestate { <<enumeration>> }
+class Menu
+class Playing
+class GameOptions
+class Credits
+class Player
+class EnemyManager
+class ObjectManager
+class LevelManager
+class Level
+class Overlays { <<Pause / GameOver / LevelCompleted / GameCompleted>> }
+class Effects { <<Rain, DialogueEffect>> }
+
+MainClass ..> Game : creates
+Game *-- GamePanel
+Game ..> GameWindow : creates
+GameWindow o-- GamePanel
+GamePanel *-- KeyboardInputs
+GamePanel *-- MouseInputs
+Game *-- AudioPlayer
+Game *-- AudioOptions
+Game *-- Menu
+Game *-- Playing
+Game *-- GameOptions
+Game *-- Credits
+State <|-- Menu
+State <|-- Playing
+State <|-- GameOptions
+State <|-- Credits
+Statemethods <|.. Menu
+Statemethods <|.. Playing
+Statemethods <|.. GameOptions
+Statemethods <|.. Credits
+State ..> Gamestate : switches
+Playing *-- Player
+Playing *-- LevelManager
+Playing *-- EnemyManager
+Playing *-- ObjectManager
+Playing *-- Overlays
+Playing *-- Effects
+LevelManager *-- "*" Level
+EnemyManager --> Level
+ObjectManager --> Level

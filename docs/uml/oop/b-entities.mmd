@@ -1,0 +1,82 @@
+classDiagram
+direction TB
+class Entity {
+  <<abstract>>
+  #float x, y
+  #int width, height
+  #Rectangle2D.Float hitbox
+  #Rectangle2D.Float attackBox
+  #int state
+  #int aniTick, aniIndex
+  #float airSpeed
+  #boolean inAir
+  #int maxHealth
+  #int currentHealth
+  #float walkSpeed
+  +Entity(float x, float y, int w, int h)
+  #pushBack(int dir, int[][] lvlData, float speedMulti)
+  #initHitbox(int w, int h)
+  #newState(int state)
+  #drawHitbox(Graphics g, int offset)
+  +getHitbox() Rectangle2D.Float
+  +getState() int
+  +getAniIndex() int
+}
+class Player {
+  -BufferedImage[][] animations
+  -boolean left, right, jump
+  -boolean attacking
+  -int powerValue
+  -boolean powerAttackActive
+  -Playing playing
+  +update()
+  +render(Graphics g, int offset)
+  +changeHealth(int value)
+  +changeHealth(int value, Enemy e)
+  +changePower(int value)
+  +powerAttack()
+  +kill()
+  +setLeft(boolean) / setRight(boolean) / setJump(boolean)
+  +setAttacking(boolean)
+  +resetAll()
+}
+class Enemy {
+  <<abstract>>
+  #int enemyType
+  #int walkDir
+  #float attackDistance
+  #boolean active
+  +Enemy(x, y, w, h, int enemyType)
+  #move(int[][] lvlData)
+  #canSeePlayer(int[][] lvlData, Player p) boolean
+  #turnTowardsPlayer(Player p)
+  #isPlayerCloseForAttack(Player p) boolean
+  #checkPlayerHit(Rectangle2D.Float box, Player p)
+  #updateAnimationTick()
+  +hurt(int amount)
+  +resetEnemy()
+  +isActive() boolean
+}
+class Crabby {
+  +Crabby(float x, float y)
+  +update(int[][] lvlData, Playing playing)
+  -updateBehavior(int[][] lvlData, Playing playing)
+}
+class Pinkstar {
+  -boolean preRoll
+  -int rollDuration
+  +Pinkstar(float x, float y)
+  +update(int[][] lvlData, Playing playing)
+  #move(int[][] lvlData, Playing playing)
+  -rollOver(Playing playing)
+}
+class Shark {
+  +Shark(float x, float y)
+  +update(int[][] lvlData, Playing playing)
+  #attackMove(int[][] lvlData, Playing playing)
+}
+Entity <|-- Player
+Entity <|-- Enemy
+Enemy <|-- Crabby
+Enemy <|-- Pinkstar
+Enemy <|-- Shark

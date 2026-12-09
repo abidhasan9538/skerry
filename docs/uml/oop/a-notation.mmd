@@ -1,0 +1,17 @@
+classDiagram
+direction LR
+class Entity { <<abstract>> }
+class Player
+class Statemethods { <<interface>> }
+class Menu
+class Playing
+class GameWindow
+class GamePanel
+class Cannon
+class Projectile
+Entity <|-- Player : inheritance
+Statemethods <|.. Menu : realization
+Playing *-- Player : composition
+GameWindow o-- GamePanel : aggregation
+Player --> Playing : association
+Cannon ..> Projectile : dependency

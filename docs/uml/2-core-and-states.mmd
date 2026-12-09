@@ -1,0 +1,158 @@
+---
+title: Skerry — Game Loop, Input & State Machine
+---
+classDiagram
+direction TB
+class MainClass {
+    +main(String[] args)$
+}
+class Game {
+    <<Runnable>>
+    -GamePanel gamePanel
+    -Thread gameThread
+    -int FPS_SET = 120
+    -int UPS_SET = 200
+    +float SCALE$
+    +int TILES_SIZE$
+    +int GAME_WIDTH$
+    +int GAME_HEIGHT$
+    -computeScale()$ float
+    +update()
+    +render(Graphics g)
+    +run()
+    +windowFocusLost()
+    +getPlaying() Playing
+    +getMenu() Menu
+    +getAudioPlayer() AudioPlayer
+    +getAudioOptions() AudioOptions
+}
+class GameWindow {
+    -JFrame jframe
+    +GameWindow(GamePanel gamePanel)
+}
+class GamePanel {
+    <<JPanel>>
+    -Game game
+    -MouseInputs mouseInputs
+    +updateGame()
+    +paintComponent(Graphics g)
+    +getGame() Game
+}
+class KeyboardInputs {
+    <<KeyListener>>
+    -GamePanel gamePanel
+    +keyPressed(KeyEvent e)
+    +keyReleased(KeyEvent e)
+}
+class MouseInputs {
+    <<MouseListener, MouseMotionListener>>
+    -GamePanel gamePanel
+    +mouseClicked(MouseEvent e)
+    +mousePressed(MouseEvent e)
+    +mouseReleased(MouseEvent e)
+    +mouseMoved(MouseEvent e)
+    +mouseDragged(MouseEvent e)
+}
+class State {
+    #Game game
+    +isIn(MouseEvent e, MenuButton mb) boolean
+    +getGame() Game
+    +setGamestate(Gamestate state)
+}
+class Statemethods {
+    <<interface>>
+    +update()
+    +draw(Graphics g)
+    +mouseClicked(MouseEvent e)
+    +mousePressed(MouseEvent e)
+    +mouseReleased(MouseEvent e)
+    +mouseMoved(MouseEvent e)
+    +keyPressed(KeyEvent e)
+    +keyReleased(KeyEvent e)
+}
+class Gamestate {
+    <<enumeration>>
+    PLAYING
+    MENU
+    OPTIONS
+    QUIT
+    CREDITS
+    +Gamestate state$
+}
+class Menu {
+    -MenuButton[] buttons
+    -BufferedImage backgroundImg
+    +update()
+    +draw(Graphics g)
+}
+class Playing {
+    -Player player
+    -LevelManager levelManager
+    -EnemyManager enemyManager
+    -ObjectManager objectManager
+    -int xLvlOffset
+    -boolean paused
+    -boolean gameOver
+    -boolean lvlCompleted
+    -boolean gameCompleted
+    +update()
+    +draw(Graphics g)
+    +loadNextLevel()
+    +resetAll()
+    +addDialogue(int x, int y, int type)
+    +checkEnemyHit(Rectangle2D.Float attackBox)
+    +checkObjectHit(Rectangle2D.Float attackBox)
+    +checkPotionTouched(Rectangle2D.Float hitbox)
+    +checkSpikesTouched(Player p)
+    +setGameOver(boolean gameOver)
+    +setLevelCompleted(boolean levelCompleted)
+    +getPlayer() Player
+    +getLevelManager() LevelManager
+}
+class GameOptions {
+    -AudioOptions audioOptions
+    -UrmButton menuB
+    +update()
+    +draw(Graphics g)
+    +mouseDragged(MouseEvent e)
+}
+class Credits {
+    -BufferedImage creditsImg
+    -float bgYFloat
+    -ArrayList~ShowEntity~ entitiesList
+    -createCreditsImg() BufferedImage
+    +update()
+    +draw(Graphics g)
+}
+class ShowEntity {
+    <<inner class of Credits>>
+    -BufferedImage[] idleAnimation
+    -int x, y
+    +update()
+    +draw(Graphics g)
+}
+
+MainClass ..> Game : creates
+Game ..> GameWindow : creates
+Game *-- GamePanel
+GameWindow o-- GamePanel
+GamePanel --> Game
+GamePanel *-- KeyboardInputs
+GamePanel *-- MouseInputs
+KeyboardInputs --> GamePanel
+MouseInputs --> GamePanel
+Game *-- Menu
+Game *-- Playing
+Game *-- Credits
+Game *-- GameOptions
+State <|-- Menu
+State <|-- Playing
+State <|-- Credits
+State <|-- GameOptions
+Statemethods <|.. Menu
+Statemethods <|.. Playing
+Statemethods <|.. Credits
+Statemethods <|.. GameOptions
+State --> Game
+State ..> Gamestate : switches
+Credits *-- "*" ShowEntity

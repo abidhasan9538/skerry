@@ -1,0 +1,46 @@
+classDiagram
+direction TB
+class Constants {
+  <<utility>>
+  +GRAVITY$ float
+  +ANI_SPEED$ int
+}
+class EnemyConstants {
+  <<static nested>>
+  +CRABBY$ int
+  +IDLE, RUNNING, ATTACK, HIT, DEAD$ int
+  +GetSpriteAmount(type, state)$ int
+  +GetMaxHealth(type)$ int
+  +GetEnemyDmg(type)$ int
+}
+class PlayerConstants {
+  <<static nested>>
+  +GetSpriteAmount(action)$ int
+}
+class HelpMethods {
+  <<utility>>
+  +CanMoveHere(x, y, w, h, lvlData)$ boolean
+  +IsEntityOnFloor(hitbox, lvlData)$ boolean
+  +IsFloor(hitbox, xSpeed, lvlData)$ boolean
+  +IsSightClear(lvlData, a, b, yTile)$ boolean
+  +GetEntityXPosNextToWall(hitbox, xSpeed)$ float
+}
+class LoadSave {
+  <<utility>>
+  +PLAYER_ATLAS$ String
+  +GetSpriteAtlas(String name)$ BufferedImage
+  +GetAllLevels()$ BufferedImage[]
+}
+class Entity
+class Enemy
+class Player
+class Level
+class LevelManager
+Constants *-- EnemyConstants : nested class
+Constants *-- PlayerConstants : nested class
+Entity ..> HelpMethods
+Enemy ..> EnemyConstants
+Player ..> PlayerConstants
+Player ..> LoadSave
+LevelManager ..> LoadSave
+Level ..> EnemyConstants

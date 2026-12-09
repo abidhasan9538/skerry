@@ -1,0 +1,51 @@
+classDiagram
+direction TB
+class PauseButton {
+  #int x, y, width, height
+  #Rectangle bounds
+  +PauseButton(int x, int y, int w, int h)
+  -createBounds()
+  +getBounds() Rectangle
+}
+class UrmButton {
+  -BufferedImage[] imgs
+  -int rowIndex
+  -boolean mouseOver, mousePressed
+  +update()
+  +draw(Graphics g)
+  +resetBools()
+}
+class SoundButton {
+  -BufferedImage[][] soundImgs
+  -boolean muted
+  -boolean mouseOver, mousePressed
+  +update()
+  +draw(Graphics g)
+  +setMuted(boolean)
+  +resetBools()
+}
+class VolumeButton {
+  -int buttonX, minX, maxX
+  -float floatValue
+  -boolean mouseOver, mousePressed
+  +update()
+  +draw(Graphics g)
+  +changeX(int x)
+  +getFloatValue() float
+  +resetBools()
+}
+class MenuButton {
+  -int xPos, yPos, rowIndex
+  -Gamestate state
+  -Rectangle bounds
+  -boolean mouseOver, mousePressed
+  +update()
+  +draw(Graphics g)
+  +applyGamestate()
+  +resetBools()
+}
+class Gamestate { <<enumeration>> }
+PauseButton <|-- UrmButton
+PauseButton <|-- SoundButton
+PauseButton <|-- VolumeButton
+MenuButton --> Gamestate : leads to

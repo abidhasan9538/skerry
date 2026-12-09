@@ -1,0 +1,20 @@
+sequenceDiagram
+autonumber
+participant M as MainClass
+participant G as Game
+participant P as GamePanel
+participant W as GameWindow
+participant T as Thread
+M->>G: new Game()
+G->>G: initClasses()
+Note right of G: creates AudioOptions, AudioPlayer,<br/>Menu, Playing, Credits, GameOptions
+G->>P: new GamePanel(this)
+P->>P: addKeyListener(new KeyboardInputs(this))<br/>addMouseListener(new MouseInputs(this))
+G->>W: new GameWindow(gamePanel)
+W->>W: JFrame.add(panel), pack(), setVisible(true)
+G->>T: new Thread(this).start()
+loop forever, on the game thread
+  T->>G: run() — update() 200×/s
+  T->>P: repaint() 120×/s
+  P->>G: paintComponent(g) → render(g)
+end

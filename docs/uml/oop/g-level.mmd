@@ -1,0 +1,51 @@
+classDiagram
+direction TB
+class LevelManager {
+  -ArrayList~Level~ levels
+  -int lvlIndex
+  +getCurrentLevel() Level
+  +loadNextLevel()
+}
+class Level {
+  -int[][] lvlData
+  -Point playerSpawn
+  +getLevelData() int[][]
+  +getCrabs() ArrayList~Crabby~
+  +getPinkstars() ArrayList~Pinkstar~
+  +getSharks() ArrayList~Shark~
+  +getPotions() ArrayList~Potion~
+  +getContainers() ArrayList~GameContainer~
+  +getSpikes() ArrayList~Spike~
+  +getCannons() ArrayList~Cannon~
+}
+class EnemyManager {
+  -Level currentLevel
+  +loadEnemies(Level level)
+  +update(int[][] lvlData)
+  +checkEnemyHit(Rectangle2D.Float box)
+}
+class ObjectManager {
+  -Level currentLevel
+  -ArrayList~Potion~ potions
+  -ArrayList~GameContainer~ containers
+  +loadObjects(Level newLevel)
+  +update(int[][] lvlData, Player p)
+  +checkObjectHit(Rectangle2D.Float box)
+}
+class Crabby
+class Pinkstar
+class Shark
+class Potion
+class GameContainer
+class Spike
+class Cannon
+LevelManager *-- "1..*" Level
+Level *-- "*" Crabby
+Level *-- "*" Pinkstar
+Level *-- "*" Shark
+Level *-- "*" Potion
+Level *-- "*" GameContainer
+Level *-- "*" Spike
+Level *-- "*" Cannon
+EnemyManager --> "1" Level : currentLevel
+ObjectManager --> "1" Level : currentLevel

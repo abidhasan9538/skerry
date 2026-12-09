@@ -1,0 +1,17 @@
+sequenceDiagram
+autonumber
+participant U as User
+participant MI as MouseInputs
+participant G as Game
+participant MN as Menu
+participant B as MenuButton
+participant GS as Gamestate
+participant AP as AudioPlayer
+U->>MI: release click on "Play"
+MI->>G: getMenu()
+MI->>MN: mouseReleased(e)
+MN->>B: isIn(e, b) && isMousePressed()
+MN->>B: applyGamestate()
+B->>GS: Gamestate.state = PLAYING
+MN->>AP: setLevelSong(levelIndex)
+Note over G: next tick: Game.update()<br/>switch(Gamestate.state) → playing.update()

@@ -1,0 +1,44 @@
+classDiagram
+direction TB
+class GameObject {
+  #int x, y, objType
+  #Rectangle2D.Float hitbox
+  #boolean doAnimation
+  #boolean active
+  #int aniTick, aniIndex
+  +GameObject(int x, int y, int objType)
+  #updateAnimationTick()
+  #initHitbox(int w, int h)
+  +reset()
+  +getHitbox() Rectangle2D.Float
+  +isActive() boolean
+  +setActive(boolean)
+  +setAnimation(boolean)
+}
+class Potion {
+  -float hoverOffset
+  +update()
+  -updateHover()
+}
+class GameContainer {
+  -createHitbox()
+  +update()
+}
+class Spike
+class Cannon {
+  -int tileY
+  +update()
+  +getTileY() int
+}
+class Projectile {
+  -Rectangle2D.Float hitbox
+  -int dir
+  -boolean active
+  +updatePos()
+  +getHitbox() Rectangle2D.Float
+}
+GameObject <|-- Potion
+GameObject <|-- GameContainer
+GameObject <|-- Spike
+GameObject <|-- Cannon
+Cannon ..> Projectile : fires (via ObjectManager)
